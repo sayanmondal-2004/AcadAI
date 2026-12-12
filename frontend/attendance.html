@@ -683,7 +683,7 @@
 
                     console.log("[Attendance] Fetching:", url);
 
-                    const response = await fetch(url, {
+                    const response = await authenticatedFetch(url, {
                         method: "GET",
                         headers: { "Accept": "application/json" },
                         cache: "no-store"
@@ -936,7 +936,7 @@
     }
 
     try {
-      const response = await fetch(`${mobileApiUrl()}/students/${encodeURIComponent(sid)}`);
+      const response = await authenticatedFetch(`${mobileApiUrl()}/students/${encodeURIComponent(sid)}`);
       if (!response.ok) return;
       const student = await response.json();
 
@@ -985,7 +985,7 @@
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${mobileApiUrl()}/auth/profile-picture/${encodeURIComponent(sid)}`,
         { method: "POST", body: formData }
       );

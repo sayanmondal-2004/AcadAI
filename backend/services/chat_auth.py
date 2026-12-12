@@ -3,7 +3,8 @@ import hashlib
 import hmac
 from datetime import datetime, timedelta, timezone
 import jwt
-from fastapi import HTTPException, Header
+from fastapi import HTTPException, Depends, Header
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from backend.database import get_connection
 
 
@@ -24,7 +25,13 @@ def issue_token(student_id, password_hash):
                        'iss': 'acadai', 'aud': 'acadai-chat', 'pv': password_version(password_hash)}, secret(), algorithm='HS256')
 
 
-def require_owner(student_id: str, authorization: str = Header(default='')):
+bearer = HTTPBearer(auto_error=False)
+
+def require_owner(student_id: str, authorization: HTTPAuthorizationCredentials | str | None = Depends(bearer)):
+    if isinstance(authorization, HTTPAuthorizationCredentials):
+        authorization = authorization.scheme + ' ' + authorization.credentials
+    if not isinstance(authorization, str):
+        authorization = ''
     try:
         scheme, token = authorization.split(' ', 1)
         if scheme.lower() != 'bearer':

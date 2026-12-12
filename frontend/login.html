@@ -269,7 +269,7 @@
                         New Password
                     </label>
                     <div class="relative">
-                        <input id="update-new-password" type="password" required minlength="6"
+                        <input id="update-new-password" type="password" required minlength="12"
                                placeholder="Enter new password"
                                class="w-full rounded-xl border border-slate-300 px-4 py-3 pr-12 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
                         <button type="button" onclick="togglePassword('update-new-password', 'update-new-password-eye')"
@@ -285,7 +285,7 @@
                         Confirm New Password
                     </label>
                     <div class="relative">
-                        <input id="update-confirm-password" type="password" required minlength="6"
+                        <input id="update-confirm-password" type="password" required minlength="12"
                                placeholder="Confirm new password"
                                class="w-full rounded-xl border border-slate-300 px-4 py-3 pr-12 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
                         <button type="button" onclick="togglePassword('update-confirm-password', 'update-confirm-password-eye')"
@@ -514,8 +514,8 @@
                     return;
                 }
 
-                if (newPassword.length < 6) {
-                    showUpdatePasswordMessage("New password must be at least 6 characters.");
+                if (newPassword.length < 12) {
+                    showUpdatePasswordMessage("New password must be at least 12 characters.");
                     return;
                 }
 

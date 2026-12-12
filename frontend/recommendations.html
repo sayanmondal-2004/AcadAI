@@ -32,6 +32,7 @@
 
 <script src="js/theme.js"></script>
 <link rel="stylesheet" href="css/theme.css">
+<script>function securityEscape(v){return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);}</script>
 </head>
 
 
@@ -670,7 +671,7 @@
 
             try {
 
-                const response = await fetch(
+                const response = await authenticatedFetch(
                     `${API_URL}/students/${STUDENT_ID}/analysis`
                 );
 
@@ -765,7 +766,7 @@
                             text-xs font-semibold
                             text-slate-700"
                         >
-                            ${course}
+                            ${securityEscape(course)}
                         </span>
                     `)
                             .join("");
@@ -904,9 +905,7 @@
                                 class="mt-4
                                 text-base font-bold"
                             >
-                                ${recommendation.course_name
-                                || recommendation.course_code
-                                || "Academic Recommendation"}
+                                ${securityEscape(recommendation.course_name || recommendation.course_code || "Academic Recommendation")}
                             </h4>
 
 
@@ -917,7 +916,7 @@
                                         text-xs font-semibold
                                         text-slate-500"
                                     >
-                                        ${recommendation.course_code}
+                                        ${securityEscape(recommendation.course_code)}
                                     </p>
                                   `
                                     : ""
@@ -929,7 +928,7 @@
                                 leading-6
                                 text-slate-600"
                             >
-                                ${recommendation.message}
+                                ${securityEscape(recommendation.message)}
                             </p>` : ""}
 
 
@@ -974,7 +973,7 @@
                                                                 font-medium
                                                                 text-slate-600"
                                                             >
-                                                                ${prerequisite}
+                                                                ${securityEscape(prerequisite)}
                                                             </span>
                                                         `
                                         )
@@ -999,7 +998,7 @@
                 if (Array.isArray(data.free_courses)) {
                     let courses = data.free_courses;
                     try {
-                        const r = await fetch(`${API_URL}/students/${STUDENT_ID}/learning-profile/courses`, {headers: {Authorization: "Bearer " + localStorage.getItem("access_token")}});
+                        const r = await authenticatedFetch(`${API_URL}/students/${STUDENT_ID}/learning-profile/courses`, {headers: {Authorization: "Bearer " + localStorage.getItem("access_token")}});
                         if (r.ok) { const result = await r.json(); if (Array.isArray(result.free_courses)) courses = result.free_courses; }
                     } catch (e) { console.warn("Adaptive courses unavailable", e); }
                     renderFreeCourses(courses);
@@ -1101,7 +1100,7 @@
     }
 
     try {
-      const response = await fetch(`${mobileApiUrl()}/students/${encodeURIComponent(sid)}`);
+      const response = await authenticatedFetch(`${mobileApiUrl()}/students/${encodeURIComponent(sid)}`);
       if (!response.ok) return;
       const student = await response.json();
 
@@ -1141,7 +1140,7 @@
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${mobileApiUrl()}/auth/profile-picture/${encodeURIComponent(sid)}`,
         { method: "POST", body: formData }
       );

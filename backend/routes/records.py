@@ -1,4 +1,5 @@
-from fastapi import APIRouter
+from backend.services.chat_auth import require_owner
+from fastapi import APIRouter, Depends
 import pandas as pd
 
 router = APIRouter(
@@ -11,7 +12,7 @@ academic_records = pd.read_csv(
 )
 
 
-@router.get("/{student_id}/records")
+@router.get("/{student_id}/records", dependencies=[Depends(require_owner)])
 def get_academic_records(student_id: str):
 
     result = academic_records[

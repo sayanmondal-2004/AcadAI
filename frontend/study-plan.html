@@ -39,6 +39,7 @@
 
 <script src="js/theme.js"></script>
 <link rel="stylesheet" href="css/theme.css">
+<script>function securityEscape(v){return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);}</script>
 </head>
 
 <body class="min-h-screen bg-slate-50 font-sans text-slate-900">
@@ -651,7 +652,7 @@
             try {
                 await loadStudentProfile(API_URL);
 
-                const response = await fetch(
+                const response = await authenticatedFetch(
                     `${API_URL}/students/${encodeURIComponent(STUDENT_ID)}/study-plan?weekly_hours=${encodeURIComponent(document.getElementById("budget-hours").value)}`,
                     {headers:{Authorization:"Bearer " + (localStorage.getItem("access_token") || "")}}
                 );
@@ -938,7 +939,7 @@
                             return `<article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                                 <div class="flex items-center gap-3">
                                     <div class="grid h-10 w-10 place-items-center rounded-lg bg-indigo-100 text-indigo-600"><i class="fa-solid fa-calendar-day"></i></div>
-                                    <div><p class="text-xs font-semibold uppercase tracking-wide text-indigo-600">Day ${index + 1}</p><h4 class="text-lg font-bold text-slate-900">${day}</h4></div>
+                                    <div><p class="text-xs font-semibold uppercase tracking-wide text-indigo-600">Day ${index + 1}</p><h4 class="text-lg font-bold text-slate-900">${securityEscape(day)}</h4></div>
                                 </div>
                                 <ul class="mt-4 space-y-2 text-sm leading-6 text-slate-600">${items}</ul>
                             </article>`;
@@ -1055,7 +1056,7 @@
                 }
 
                 try {
-                    const response = await fetch(`${mobileApiUrl()}/students/${encodeURIComponent(sid)}`);
+                    const response = await authenticatedFetch(`${mobileApiUrl()}/students/${encodeURIComponent(sid)}`);
                     if (!response.ok) return;
                     const student = await response.json();
 
@@ -1095,7 +1096,7 @@
                     const formData = new FormData();
                     formData.append("file", file);
 
-                    const response = await fetch(
+                    const response = await authenticatedFetch(
                         `${mobileApiUrl()}/auth/profile-picture/${encodeURIComponent(sid)}`,
                         { method: "POST", body: formData }
                     );

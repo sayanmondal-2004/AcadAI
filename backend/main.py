@@ -2,8 +2,10 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from backend.services.security_service import SecurityMiddleware, allowed_origins
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.database import initialize_database
@@ -33,16 +35,12 @@ initialize_database()
 initialize_feedback_table()
 initialize_notifications_table()
 
-app.mount(
-    "/uploads",
-    StaticFiles(directory="data"),
-    name="uploads"
-)
 
+app.add_middleware(SecurityMiddleware)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=allowed_origins(),
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"]
 )
@@ -69,3 +67,8 @@ def home():
 @app.get("/health")
 def health():
     return {"status": "OK"}
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    return JSONResponse(status_code=422, content={"detail": "Invalid request fields."})

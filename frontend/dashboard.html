@@ -28,6 +28,7 @@
 
 <script src="js/theme.js"></script>
 <link rel="stylesheet" href="css/theme.css">
+<script>function securityEscape(v){return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);}</script>
 </head>
 
 <body class="min-h-screen bg-slate-50 font-sans text-slate-900">
@@ -427,7 +428,7 @@
         // 1. LOAD STUDENT
         // ==================================
 
-        const studentResponse = await fetch(
+        const studentResponse = await authenticatedFetch(
           `${API_URL}/students/${STUDENT_ID}`
         );
 
@@ -467,7 +468,7 @@
           localStorage.getItem("student_name") || "";
 
         try {
-          const profileResponse = await fetch(
+          const profileResponse = await authenticatedFetch(
             `${API_URL}/auth/profile/${encodeURIComponent(STUDENT_ID)}`
           );
           if (profileResponse.ok) {
@@ -511,14 +512,14 @@
           "career-goal"
         ).innerHTML =
           `<i class="fa-solid fa-bullseye mr-1"></i>
-        ${student.career_goal || "Not specified"}`;
+        ${securityEscape(student.career_goal || "Not specified")}`;
 
 
         // ==================================
         // 3. LOAD ACADEMIC ANALYSIS
         // ==================================
 
-        const analysisResponse = await fetch(
+        const analysisResponse = await authenticatedFetch(
           `${API_URL}/students/${STUDENT_ID}/analysis`
         );
 
@@ -580,7 +581,7 @@
         {
                     let courses = analysis.free_courses;
                     try {
-                        const r = await fetch(`${API_URL}/students/${STUDENT_ID}/learning-profile/courses`, {headers: {Authorization: "Bearer " + localStorage.getItem("access_token")}});
+                        const r = await authenticatedFetch(`${API_URL}/students/${STUDENT_ID}/learning-profile/courses`, {headers: {Authorization: "Bearer " + localStorage.getItem("access_token")}});
                         if (r.ok) { const result = await r.json(); if (Array.isArray(result.free_courses)) courses = result.free_courses; }
                     } catch (e) { console.warn("Adaptive courses unavailable", e); }
                     renderDashboardFreeCourses(courses);
@@ -654,7 +655,7 @@
         const key = risk.replace(/ risk$/, "");
         const [state, message] = Object.hasOwn(states, key) ? states[key] : ["unknown", "Academic risk is unavailable."];
         document.getElementById("diagnosis-banner").dataset.risk = state;
-        diagnosis.innerHTML = `<strong>AI Academic Diagnosis:</strong> ${message}`;
+        diagnosis.innerHTML = `<strong>AI Academic Diagnosis:</strong> ${securityEscape(message)}`;
         const weak = analysis.weak_subject_count;
         const validWeak = weak !== null && weak !== undefined && weak !== "" && Number.isInteger(Number(weak)) && Number(weak) >= 0;
         const weakState = !validWeak ? "unknown" : Number(weak) === 0 ? "none" : "high";
@@ -702,8 +703,8 @@
                 text-center text-slate-500">
 
       No subjects found for
-      Semester ${analysis.current_semester}
-      (${analysis.academic_year}).
+      Semester ${securityEscape(analysis.current_semester)}
+      (${securityEscape(analysis.academic_year)}).
 
     </div>
   `;
@@ -794,12 +795,12 @@
         <div>
 
           <h3 class="text-sm font-semibold">
-            ${record.course_name || "Unnamed Subject"}
+            ${securityEscape(record.course_name || "Unnamed Subject")}
           </h3>
 
           <p class="mt-1 text-xs text-slate-500">
             Code:
-            ${record.course_code || "--"}
+            ${securityEscape(record.course_code || "--")}
           </p>
 
         </div>
@@ -1068,9 +1069,9 @@
                                             font-bold
                                             text-slate-800
                                         ">
-                                            ${item.course_code}
+                                            ${securityEscape(item.course_code)}
                                             ${item.course_name
-                ? ` — ${item.course_name}`
+                ? ` — ${securityEscape(item.course_name)}`
                 : ""
               }
                                         </h3>
@@ -1091,7 +1092,7 @@
                         text-slate-600
                         leading-6
                     ">
-                        ${item.message || ""}
+                        ${securityEscape(item.message || "")}
                     </p>` : ""}
 
 
@@ -1127,7 +1128,7 @@
                                                     text-xs
                                                     text-slate-700
                                                 ">
-                                                    ${p}
+                                                    ${securityEscape(p)}
                                                 </span>
                                             `
                 )
@@ -1246,7 +1247,7 @@
           try {
 
             const response =
-              await fetch(
+              await authenticatedFetch(
                 `${API_URL}/auth/profile-picture/${STUDENT_ID}`,
                 {
                   method: "POST",
@@ -1332,7 +1333,7 @@
 
     async function loadNotifications() {
       try {
-        const response = await fetch(`${API_URL}/notifications/${STUDENT_ID}`);
+        const response = await authenticatedFetch(`${API_URL}/notifications/${STUDENT_ID}`);
         if (!response.ok) throw new Error(`Notification API error: ${response.status}`);
         const data = await response.json();
         notifications = Array.isArray(data.notifications) ? data.notifications : [];
@@ -1394,7 +1395,7 @@
       if (!n || n.is_read) return;
 
       try {
-        const response = await fetch(`${API_URL}/notifications/${id}/read?student_id=${encodeURIComponent(STUDENT_ID)}`, { method: "PATCH" });
+        const response = await authenticatedFetch(`${API_URL}/notifications/${id}/read?student_id=${encodeURIComponent(STUDENT_ID)}`, { method: "PATCH" });
         if (response.ok) {
           n.is_read = true;
           renderNotifications();
@@ -1413,7 +1414,7 @@
       if (!confirm("Delete this notification?")) return;
 
       try {
-        const response = await fetch(
+        const response = await authenticatedFetch(
           `${API_URL}/notifications/${id}?student_id=${encodeURIComponent(STUDENT_ID)}`,
           { method: "DELETE" }
         );
@@ -1591,7 +1592,7 @@
 
 
             const response =
-              await fetch(
+              await authenticatedFetch(
 
                 `${API_URL}/auth/profile-picture/${STUDENT_ID}`,
 
@@ -1791,7 +1792,7 @@
     }
 
     try {
-      const response = await fetch(`${mobileApiUrl()}/students/${encodeURIComponent(sid)}`);
+      const response = await authenticatedFetch(`${mobileApiUrl()}/students/${encodeURIComponent(sid)}`);
       if (!response.ok) return;
       const student = await response.json();
 
@@ -1799,7 +1800,7 @@
       // full_name by /auth/profile/{student_id}; student.name may be absent.
       let registeredName = localStorage.getItem("student_name") || "";
       try {
-        const profileResponse = await fetch(
+        const profileResponse = await authenticatedFetch(
           `${mobileApiUrl()}/auth/profile/${encodeURIComponent(sid)}`
         );
         if (profileResponse.ok) {
@@ -1847,7 +1848,7 @@
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${mobileApiUrl()}/auth/profile-picture/${encodeURIComponent(sid)}`,
         { method: "POST", body: formData }
       );

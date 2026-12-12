@@ -234,11 +234,11 @@ def signup(request: SignupRequest):
         }
 
 
-    if len(password) < 6:
+    if len(password) < 12:
 
         return {
             "success": False,
-            "error": "Password must be at least 6 characters."
+            "error": "Password must be at least 12 characters."
         }
 
 
@@ -434,10 +434,10 @@ def update_password(request: UpdatePasswordRequest):
     current_password = request.current_password
     new_password = request.new_password
 
-    if len(new_password) < 6:
+    if len(new_password) < 12:
         raise HTTPException(
             status_code=400,
-            detail="New password must be at least 6 characters."
+            detail="New password must be at least 12 characters."
         )
 
     if current_password == new_password:
@@ -921,7 +921,7 @@ def verify_reset_code(request: VerifyResetCodeRequest):
         connection.rollback()
         raise HTTPException(
             status_code=500,
-            detail=f"Unable to verify reset code: {error}"
+            detail="Unable to verify reset code. Please try again later."
         )
     finally:
         connection.close()
@@ -933,10 +933,10 @@ def reset_password(request: ResetPasswordRequest):
     reset_token = request.reset_token.strip()
     new_password = request.new_password
 
-    if len(new_password) < 6:
+    if len(new_password) < 12:
         raise HTTPException(
             status_code=400,
-            detail="Password must be at least 6 characters."
+            detail="Password must be at least 12 characters."
         )
 
     if not reset_token:
@@ -1032,7 +1032,7 @@ def reset_password(request: ResetPasswordRequest):
         connection.rollback()
         raise HTTPException(
             status_code=500,
-            detail=f"Unable to reset password: {error}"
+            detail="Unable to reset password. Please try again later."
         )
     finally:
         connection.close()
@@ -1042,7 +1042,7 @@ def reset_password(request: ResetPasswordRequest):
 # GET PROFILE
 # ============================================================
 
-@router.get("/profile/{student_id}")
+@router.get("/profile/{student_id}", dependencies=[Depends(require_owner)])
 def get_profile(student_id: str):
 
     student_id = (
@@ -1092,10 +1092,7 @@ def get_profile(student_id: str):
         else:
             # Backward compatibility for old pictures that were stored
             # on the Render filesystem.
-            profile_picture = (
-                "/uploads/profile_pictures/"
-                + stored_picture
-            )
+            profile_picture = None
 
 
     return {
@@ -1117,7 +1114,7 @@ def get_profile(student_id: str):
 # UPLOAD PROFILE PICTURE
 # ============================================================
 
-@router.post("/profile-picture/{student_id}")
+@router.post("/profile-picture/{student_id}", dependencies=[Depends(require_owner)])
 async def upload_profile_picture(
     student_id: str,
     file: UploadFile = File(...)
@@ -1146,7 +1143,7 @@ async def upload_profile_picture(
     # READ FILE
     # --------------------------------------------------------
 
-    image_data = await file.read()
+    image_data = await file.read(MAX_PROFILE_SIZE + 1)
 
 
     # --------------------------------------------------------
@@ -1291,7 +1288,7 @@ async def upload_profile_picture(
         old_picture_value = str(old_picture).strip()
 
         if not old_picture_value.startswith(("http://", "https://")):
-            old_path = PROFILE_DIR / old_picture_value
+            old_path = PROFILE_DIR / Path(old_picture_value).name
 
             try:
                 if old_path.exists() and old_path.is_file():
@@ -1461,6 +1458,8 @@ def delete_account(student_id: str, authenticated: str = Depends(require_owner))
         # ----------------------------------------------------
 
         connection.commit()
+        from backend.services import chat_documents
+        chat_documents.remove(student_id)
 
         # ----------------------------------------------------
         # DELETE PROFILE PICTURE
@@ -1482,7 +1481,7 @@ def delete_account(student_id: str, authenticated: str = Depends(require_owner))
 
             else:
                 # Backward compatibility for old Render-local pictures.
-                old_path = PROFILE_DIR / old_picture_value
+                old_path = PROFILE_DIR / Path(old_picture_value).name
 
                 try:
                     if old_path.exists() and old_path.is_file():
@@ -1508,7 +1507,7 @@ def delete_account(student_id: str, authenticated: str = Depends(require_owner))
 
         raise HTTPException(
             status_code=500,
-            detail=f"Unable to delete account: {error}"
+            detail="Unable to delete account. Please try again later."
         )
 
     finally:

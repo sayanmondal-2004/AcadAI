@@ -1,4 +1,5 @@
-from fastapi import APIRouter, HTTPException, Query
+from backend.services.chat_auth import require_owner
+from fastapi import APIRouter, HTTPException, Query, Depends
 from pydantic import BaseModel, Field
 from typing import List, Optional
 from datetime import datetime
@@ -92,7 +93,7 @@ class AcademicProfileRequest(BaseModel):
 #
 # ============================================================
 
-@router.get("/{student_id}/academic-profile")
+@router.get("/{student_id}/academic-profile", dependencies=[Depends(require_owner)])
 def get_academic_profile(
     student_id: str,
     semester: Optional[int] = Query(
@@ -282,7 +283,7 @@ def get_academic_profile(
 #
 # ============================================================
 
-@router.get("/{student_id}/academic-history")
+@router.get("/{student_id}/academic-history", dependencies=[Depends(require_owner)])
 def get_academic_history(
     student_id: str
 ):
@@ -492,7 +493,7 @@ def get_academic_history(
 #
 # ============================================================
 
-@router.put("/{student_id}/academic-profile")
+@router.put("/{student_id}/academic-profile", dependencies=[Depends(require_owner)])
 def save_academic_profile(
     student_id: str,
     request: AcademicProfileRequest
@@ -741,7 +742,7 @@ def save_academic_profile(
 
         raise HTTPException(
             status_code=500,
-            detail=f"Unable to save academic profile: {str(error)}"
+            detail="Unable to save academic profile. Please try again later."
         )
 
 

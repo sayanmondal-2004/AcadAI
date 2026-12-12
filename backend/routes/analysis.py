@@ -1,4 +1,5 @@
-from fastapi import APIRouter, HTTPException
+from backend.services.chat_auth import require_owner
+from fastapi import APIRouter, HTTPException, Depends
 import pandas as pd
 from backend.services.course_recommender import recommend_free_courses
 
@@ -19,7 +20,7 @@ router = APIRouter(
 )
 
 
-@router.get("/{student_id}/analysis")
+@router.get("/{student_id}/analysis", dependencies=[Depends(require_owner)])
 def get_student_analysis(student_id: str):
 
     # =========================================================
@@ -400,8 +401,7 @@ def get_student_analysis(student_id: str):
         raise HTTPException(
             status_code=500,
             detail=(
-                "Unable to generate academic analysis: "
-                f"{str(error)}"
+                "Unable to generate academic analysis. Please try again later."
             )
         )
 

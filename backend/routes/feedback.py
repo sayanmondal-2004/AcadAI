@@ -1,9 +1,10 @@
+from backend.services.chat_auth import require_owner, bearer
 from datetime import datetime, timezone
 import logging
 import os
 import resend
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends, Header
 from pydantic import BaseModel, Field
 
 from backend.database import get_connection
@@ -155,7 +156,10 @@ def initialize_feedback_table():
 # ============================================================
 
 @router.post("")
-def submit_feedback(feedback: FeedbackRequest):
+def submit_feedback(feedback: FeedbackRequest, authorization = Depends(bearer)):
+    if not feedback.student_id:
+        raise HTTPException(400, "Student ID is required.")
+    require_owner(feedback.student_id, authorization)
 
     student_id = (
         feedback.student_id.strip().upper()
@@ -251,7 +255,7 @@ def submit_feedback(feedback: FeedbackRequest):
 
         raise HTTPException(
             status_code=500,
-            detail=f"Unable to submit feedback: {error}"
+            detail="Unable to submit feedback. Please try again later."
         )
 
     finally:
@@ -262,7 +266,7 @@ def submit_feedback(feedback: FeedbackRequest):
 # GET FEEDBACK FOR A STUDENT
 # ============================================================
 
-@router.get("/{student_id}")
+@router.get("/{student_id}", dependencies=[Depends(require_owner)])
 def get_student_feedback(student_id: str):
 
     student_id = student_id.strip().upper()

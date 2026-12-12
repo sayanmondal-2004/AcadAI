@@ -25,7 +25,9 @@ QUIZ_QUESTION_COUNT = 5
 quiz_store = {}
 quiz_lock = RLock()
 
-def quiz_owner(x_student_id: str = Header(...), authorization: str = Header(default="")):
+from backend.services.chat_auth import bearer
+
+def quiz_owner(x_student_id: str = Header(...), authorization = Depends(bearer)):
     return require_owner(x_student_id, authorization)
 
 def store_quiz(quiz_id, quiz, owner, source):
@@ -96,7 +98,7 @@ def create_quiz(request: QuizRequest, owner: str = Depends(quiz_owner)):
         raise
     except ValueError as error:
         raise HTTPException(
-            status_code=502, detail=f"Unable to create a valid quiz: {error}"
+            status_code=502, detail="Unable to create a valid quiz. Please try again later."
         ) from error
     except Exception as error:
         raise HTTPException(

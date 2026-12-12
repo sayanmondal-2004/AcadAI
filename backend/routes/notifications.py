@@ -1,7 +1,9 @@
+from backend.services.chat_auth import require_owner
 import os
+import hmac
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Header, HTTPException, Depends
 from pydantic import BaseModel, Field
 
 from backend.database import get_connection
@@ -41,7 +43,7 @@ def verify_admin(admin_key: str | None):
             detail="ADMIN_NOTIFICATION_KEY is not configured on the server."
         )
 
-    if not admin_key or admin_key != expected_key:
+    if not admin_key or not hmac.compare_digest(admin_key.encode(), expected_key.encode()):
         raise HTTPException(
             status_code=401,
             detail="Invalid admin key."
@@ -167,7 +169,7 @@ def send_notification(
 
         raise HTTPException(
             status_code=500,
-            detail=f"Unable to send notification: {error}"
+            detail="Unable to send notification. Please try again later."
         )
 
     finally:
@@ -249,14 +251,14 @@ def broadcast_notification(
 
         raise HTTPException(
             status_code=500,
-            detail=f"Unable to broadcast notification: {error}"
+            detail="Unable to broadcast notification. Please try again later."
         )
 
     finally:
         connection.close()
 
 
-@router.get("/{student_id}")
+@router.get("/{student_id}", dependencies=[Depends(require_owner)])
 def get_notifications(student_id: str):
     """
     Get notifications for a student.
@@ -296,7 +298,7 @@ def get_notifications(student_id: str):
         connection.close()
 
 
-@router.patch("/{notification_id}/read")
+@router.patch("/{notification_id}/read", dependencies=[Depends(require_owner)])
 def mark_notification_read(
     notification_id: int,
     student_id: str
@@ -333,7 +335,7 @@ def mark_notification_read(
 
         raise HTTPException(
             status_code=500,
-            detail=f"Unable to update notification: {error}"
+            detail="Unable to update notification. Please try again later."
         )
 
     finally:
@@ -343,7 +345,7 @@ def mark_notification_read(
 # DELETE NOTIFICATION
 # ============================================================
 
-@router.delete("/{notification_id}")
+@router.delete("/{notification_id}", dependencies=[Depends(require_owner)])
 def delete_notification(
     notification_id: int,
     student_id: str

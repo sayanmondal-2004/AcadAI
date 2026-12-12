@@ -4,6 +4,17 @@
 
 const API_URL = "https://acad-ai-backend-6494.onrender.com";
 
+function authenticatedFetch(input, options = {}) {
+    const url = new URL(input, window.location.href);
+    if (url.origin !== new URL(API_URL).origin) {
+        throw new Error("Unexpected API origin");
+    }
+    const headers = new Headers(options.headers || {});
+    const token = localStorage.getItem("access_token");
+    if (token) headers.set("Authorization", "Bearer " + token);
+    return fetch(url.href, {...options, headers, redirect: "error"});
+}
+
 const STUDENT_ID = localStorage.getItem("student_id");
 
 const DEFAULT_AVATAR =
@@ -14,7 +25,7 @@ const DEFAULT_AVATAR =
 // ==========================================
 
 function requireLogin() {
-    if (!STUDENT_ID) {
+    if (!STUDENT_ID || !localStorage.getItem("access_token")) {
         window.location.href = "login.html";
         return false;
     }
@@ -42,7 +53,7 @@ async function loadStudentProfile() {
     if (!STUDENT_ID) return;
 
     try {
-        const response = await fetch(
+        const response = await authenticatedFetch(
             `${API_URL}/auth/profile/${encodeURIComponent(STUDENT_ID)}`
         );
 
@@ -235,7 +246,7 @@ async function deleteAccount() {
     if (!confirmed) return;
 
     try {
-        const response = await fetch(
+        const response = await authenticatedFetch(
             `${API_URL}/auth/delete-account/${encodeURIComponent(STUDENT_ID)}`,
             {
                 method: "DELETE",

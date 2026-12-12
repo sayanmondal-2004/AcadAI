@@ -1,11 +1,12 @@
-from fastapi import APIRouter, HTTPException
+from backend.services.chat_auth import require_owner
+from fastapi import APIRouter, HTTPException, Depends
 
 from backend.database import get_connection
 
 router = APIRouter(prefix="/students", tags=["Students"])
 
 
-@router.get("/{student_id}")
+@router.get("/{student_id}", dependencies=[Depends(require_owner)])
 def get_student(student_id: str):
 
     student_id = student_id.strip().upper()
