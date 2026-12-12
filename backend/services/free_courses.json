@@ -1,0 +1,1373 @@
+[
+  {
+    "id": "python-1",
+    "topic": "python",
+    "aliases": [
+      "python",
+      "programming",
+      "computer programming"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist",
+      "Data Engineer",
+      "Software Engineer",
+      "Web Developer",
+      "Cybersecurity Engineer",
+      "Cloud Engineer"
+    ],
+    "title": "CS50 Python",
+    "provider": "Harvard",
+    "url": "https://cs50.harvard.edu/python/",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "python-2",
+    "topic": "python",
+    "aliases": [
+      "python",
+      "programming",
+      "computer programming"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist",
+      "Data Engineer",
+      "Software Engineer",
+      "Web Developer",
+      "Cybersecurity Engineer",
+      "Cloud Engineer"
+    ],
+    "title": "Python tutorial",
+    "provider": "Python Software Foundation",
+    "url": "https://docs.python.org/3/tutorial/",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "python-3",
+    "topic": "python",
+    "aliases": [
+      "python",
+      "programming",
+      "computer programming"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist",
+      "Data Engineer",
+      "Software Engineer",
+      "Web Developer",
+      "Cybersecurity Engineer",
+      "Cloud Engineer"
+    ],
+    "title": "Python for Everybody",
+    "provider": "PY4E",
+    "url": "https://www.py4e.com/lessons",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "python-4",
+    "topic": "python",
+    "aliases": [
+      "python",
+      "programming",
+      "computer programming"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist",
+      "Data Engineer",
+      "Software Engineer",
+      "Web Developer",
+      "Cybersecurity Engineer",
+      "Cloud Engineer"
+    ],
+    "title": "Scientific Computing with Python",
+    "provider": "freeCodeCamp",
+    "url": "https://www.freecodecamp.org/learn/scientific-computing-with-python/",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "algorithms-5",
+    "topic": "algorithms",
+    "aliases": [
+      "data structures",
+      "algorithm",
+      "dsa"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist",
+      "Data Engineer",
+      "Software Engineer",
+      "Web Developer"
+    ],
+    "title": "Introduction to Algorithms",
+    "provider": "MIT OCW",
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "algorithms-6",
+    "topic": "algorithms",
+    "aliases": [
+      "data structures",
+      "algorithm",
+      "dsa"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist",
+      "Data Engineer",
+      "Software Engineer",
+      "Web Developer"
+    ],
+    "title": "Algorithms",
+    "provider": "Khan Academy",
+    "url": "https://www.khanacademy.org/computing/computer-science/algorithms",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "algorithms-7",
+    "topic": "algorithms",
+    "aliases": [
+      "data structures",
+      "algorithm",
+      "dsa"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist",
+      "Data Engineer",
+      "Software Engineer",
+      "Web Developer"
+    ],
+    "title": "Data Structures and Algorithms",
+    "provider": "Open Data Structures",
+    "url": "https://opendatastructures.org/",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "math-8",
+    "topic": "math",
+    "aliases": [
+      "linear algebra",
+      "mathematics",
+      "calculus",
+      "discrete mathematics"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist",
+      "Data Engineer"
+    ],
+    "title": "Linear Algebra",
+    "provider": "MIT OCW",
+    "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "math-9",
+    "topic": "math",
+    "aliases": [
+      "linear algebra",
+      "mathematics",
+      "calculus",
+      "discrete mathematics"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist",
+      "Data Engineer"
+    ],
+    "title": "Linear algebra",
+    "provider": "Khan Academy",
+    "url": "https://www.khanacademy.org/math/linear-algebra",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "math-10",
+    "topic": "math",
+    "aliases": [
+      "linear algebra",
+      "mathematics",
+      "calculus",
+      "discrete mathematics"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist",
+      "Data Engineer"
+    ],
+    "title": "Differential Calculus",
+    "provider": "Khan Academy",
+    "url": "https://www.khanacademy.org/math/differential-calculus",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "math-11",
+    "topic": "math",
+    "aliases": [
+      "linear algebra",
+      "mathematics",
+      "calculus",
+      "discrete mathematics"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist",
+      "Data Engineer"
+    ],
+    "title": "Mathematics for Computer Science",
+    "provider": "MIT OCW",
+    "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "statistics-12",
+    "topic": "statistics",
+    "aliases": [
+      "statistics",
+      "probability"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist",
+      "Data Engineer"
+    ],
+    "title": "Statistics and probability",
+    "provider": "Khan Academy",
+    "url": "https://www.khanacademy.org/math/statistics-probability",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "statistics-13",
+    "topic": "statistics",
+    "aliases": [
+      "statistics",
+      "probability"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist",
+      "Data Engineer"
+    ],
+    "title": "Introduction to Probability",
+    "provider": "MIT OCW",
+    "url": "https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "statistics-14",
+    "topic": "statistics",
+    "aliases": [
+      "statistics",
+      "probability"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist",
+      "Data Engineer"
+    ],
+    "title": "OpenIntro Statistics",
+    "provider": "OpenIntro",
+    "url": "https://www.openintro.org/book/os/",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "ml-15",
+    "topic": "ml",
+    "aliases": [
+      "machine learning",
+      "artificial intelligence",
+      "deep learning",
+      "neural network",
+      "nlp"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist"
+    ],
+    "title": "Machine Learning Crash Course",
+    "provider": "Google",
+    "url": "https://developers.google.com/machine-learning/crash-course",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "ml-16",
+    "topic": "ml",
+    "aliases": [
+      "machine learning",
+      "artificial intelligence",
+      "deep learning",
+      "neural network",
+      "nlp"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist"
+    ],
+    "title": "CS50 AI",
+    "provider": "Harvard",
+    "url": "https://cs50.harvard.edu/ai/",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "ml-17",
+    "topic": "ml",
+    "aliases": [
+      "machine learning",
+      "artificial intelligence",
+      "deep learning",
+      "neural network",
+      "nlp"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist"
+    ],
+    "title": "Intro to Machine Learning",
+    "provider": "Kaggle",
+    "url": "https://www.kaggle.com/learn/intro-to-machine-learning",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "ml-18",
+    "topic": "ml",
+    "aliases": [
+      "machine learning",
+      "artificial intelligence",
+      "deep learning",
+      "neural network",
+      "nlp"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist"
+    ],
+    "title": "Intermediate Machine Learning",
+    "provider": "Kaggle",
+    "url": "https://www.kaggle.com/learn/intermediate-machine-learning",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "ml-19",
+    "topic": "ml",
+    "aliases": [
+      "machine learning",
+      "artificial intelligence",
+      "deep learning",
+      "neural network",
+      "nlp"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist"
+    ],
+    "title": "Practical Deep Learning",
+    "provider": "fast.ai",
+    "url": "https://course.fast.ai/",
+    "level": "Advanced",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "ml-20",
+    "topic": "ml",
+    "aliases": [
+      "machine learning",
+      "artificial intelligence",
+      "deep learning",
+      "neural network",
+      "nlp"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist"
+    ],
+    "title": "LLM Course",
+    "provider": "Hugging Face",
+    "url": "https://huggingface.co/learn/llm-course",
+    "level": "Advanced",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "ml-21",
+    "topic": "ml",
+    "aliases": [
+      "machine learning",
+      "artificial intelligence",
+      "deep learning",
+      "neural network",
+      "nlp"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist"
+    ],
+    "title": "Machine Learning for Beginners",
+    "provider": "Microsoft",
+    "url": "https://github.com/microsoft/ML-For-Beginners",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "ml-22",
+    "topic": "ml",
+    "aliases": [
+      "machine learning",
+      "artificial intelligence",
+      "deep learning",
+      "neural network",
+      "nlp"
+    ],
+    "careers": [
+      "AI/ML Engineer",
+      "Data Scientist"
+    ],
+    "title": "AI for Beginners",
+    "provider": "Microsoft",
+    "url": "https://github.com/microsoft/AI-For-Beginners",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "database-23",
+    "topic": "database",
+    "aliases": [
+      "database",
+      "dbms",
+      "sql",
+      "rdbms"
+    ],
+    "careers": [
+      "Data Scientist",
+      "Data Engineer",
+      "Software Engineer",
+      "Web Developer",
+      "Cloud Engineer"
+    ],
+    "title": "SQLBolt",
+    "provider": "SQLBolt",
+    "url": "https://sqlbolt.com/",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "database-24",
+    "topic": "database",
+    "aliases": [
+      "database",
+      "dbms",
+      "sql",
+      "rdbms"
+    ],
+    "careers": [
+      "Data Scientist",
+      "Data Engineer",
+      "Software Engineer",
+      "Web Developer",
+      "Cloud Engineer"
+    ],
+    "title": "CS50 SQL",
+    "provider": "Harvard",
+    "url": "https://cs50.harvard.edu/sql/",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "database-25",
+    "topic": "database",
+    "aliases": [
+      "database",
+      "dbms",
+      "sql",
+      "rdbms"
+    ],
+    "careers": [
+      "Data Scientist",
+      "Data Engineer",
+      "Software Engineer",
+      "Web Developer",
+      "Cloud Engineer"
+    ],
+    "title": "PostgreSQL tutorial",
+    "provider": "PostgreSQL",
+    "url": "https://www.postgresql.org/docs/current/tutorial.html",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "database-26",
+    "topic": "database",
+    "aliases": [
+      "database",
+      "dbms",
+      "sql",
+      "rdbms"
+    ],
+    "careers": [
+      "Data Scientist",
+      "Data Engineer",
+      "Software Engineer",
+      "Web Developer",
+      "Cloud Engineer"
+    ],
+    "title": "Intro to SQL",
+    "provider": "Kaggle",
+    "url": "https://www.kaggle.com/learn/intro-to-sql",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "database-27",
+    "topic": "database",
+    "aliases": [
+      "database",
+      "dbms",
+      "sql",
+      "rdbms"
+    ],
+    "careers": [
+      "Data Scientist",
+      "Data Engineer",
+      "Software Engineer",
+      "Web Developer",
+      "Cloud Engineer"
+    ],
+    "title": "Advanced SQL",
+    "provider": "Kaggle",
+    "url": "https://www.kaggle.com/learn/advanced-sql",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "database-28",
+    "topic": "database",
+    "aliases": [
+      "database",
+      "dbms",
+      "sql",
+      "rdbms"
+    ],
+    "careers": [
+      "Data Scientist",
+      "Data Engineer",
+      "Software Engineer",
+      "Web Developer",
+      "Cloud Engineer"
+    ],
+    "title": "Database Systems",
+    "provider": "MIT OCW",
+    "url": "https://ocw.mit.edu/courses/6-830-database-systems-fall-2010/",
+    "level": "Advanced",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "web-29",
+    "topic": "web",
+    "aliases": [
+      "web development",
+      "web technology",
+      "html",
+      "javascript",
+      "css"
+    ],
+    "careers": [
+      "Software Engineer",
+      "Web Developer"
+    ],
+    "title": "Learn web development",
+    "provider": "MDN",
+    "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "web-30",
+    "topic": "web",
+    "aliases": [
+      "web development",
+      "web technology",
+      "html",
+      "javascript",
+      "css"
+    ],
+    "careers": [
+      "Software Engineer",
+      "Web Developer"
+    ],
+    "title": "Foundations",
+    "provider": "The Odin Project",
+    "url": "https://www.theodinproject.com/paths/foundations/courses/foundations",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "web-31",
+    "topic": "web",
+    "aliases": [
+      "web development",
+      "web technology",
+      "html",
+      "javascript",
+      "css"
+    ],
+    "careers": [
+      "Software Engineer",
+      "Web Developer"
+    ],
+    "title": "Full Stack Open",
+    "provider": "University of Helsinki",
+    "url": "https://fullstackopen.com/en/",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "web-32",
+    "topic": "web",
+    "aliases": [
+      "web development",
+      "web technology",
+      "html",
+      "javascript",
+      "css"
+    ],
+    "careers": [
+      "Software Engineer",
+      "Web Developer"
+    ],
+    "title": "Web Programming with Python and JavaScript",
+    "provider": "Harvard",
+    "url": "https://cs50.harvard.edu/web/",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "web-33",
+    "topic": "web",
+    "aliases": [
+      "web development",
+      "web technology",
+      "html",
+      "javascript",
+      "css"
+    ],
+    "careers": [
+      "Software Engineer",
+      "Web Developer"
+    ],
+    "title": "JavaScript Guide",
+    "provider": "MDN",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "web-34",
+    "topic": "web",
+    "aliases": [
+      "web development",
+      "web technology",
+      "html",
+      "javascript",
+      "css"
+    ],
+    "careers": [
+      "Software Engineer",
+      "Web Developer"
+    ],
+    "title": "React Learn",
+    "provider": "React",
+    "url": "https://react.dev/learn",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "web-35",
+    "topic": "web",
+    "aliases": [
+      "web development",
+      "web technology",
+      "html",
+      "javascript",
+      "css"
+    ],
+    "careers": [
+      "Software Engineer",
+      "Web Developer"
+    ],
+    "title": "FastAPI tutorial",
+    "provider": "FastAPI",
+    "url": "https://fastapi.tiangolo.com/tutorial/",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "web-36",
+    "topic": "web",
+    "aliases": [
+      "web development",
+      "web technology",
+      "html",
+      "javascript",
+      "css"
+    ],
+    "careers": [
+      "Software Engineer",
+      "Web Developer"
+    ],
+    "title": "Web Dev for Beginners",
+    "provider": "Microsoft",
+    "url": "https://github.com/microsoft/Web-Dev-For-Beginners",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "software-37",
+    "topic": "software",
+    "aliases": [
+      "software engineering",
+      "object oriented",
+      "oop",
+      "java",
+      "software design"
+    ],
+    "careers": [
+      "Software Engineer",
+      "Web Developer"
+    ],
+    "title": "Java Programming",
+    "provider": "University of Helsinki",
+    "url": "https://java-programming.mooc.fi/",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "software-38",
+    "topic": "software",
+    "aliases": [
+      "software engineering",
+      "object oriented",
+      "oop",
+      "java",
+      "software design"
+    ],
+    "careers": [
+      "Software Engineer",
+      "Web Developer"
+    ],
+    "title": "Introduction to Java",
+    "provider": "MIT OCW",
+    "url": "https://ocw.mit.edu/courses/6-092-introduction-to-programming-in-java-january-iap-2010/",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "software-39",
+    "topic": "software",
+    "aliases": [
+      "software engineering",
+      "object oriented",
+      "oop",
+      "java",
+      "software design"
+    ],
+    "careers": [
+      "Software Engineer",
+      "Web Developer"
+    ],
+    "title": "Software Construction",
+    "provider": "MIT OCW",
+    "url": "https://ocw.mit.edu/courses/6-005-software-construction-spring-2016/",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "software-40",
+    "topic": "software",
+    "aliases": [
+      "software engineering",
+      "object oriented",
+      "oop",
+      "java",
+      "software design"
+    ],
+    "careers": [
+      "Software Engineer",
+      "Web Developer"
+    ],
+    "title": "Pro Git",
+    "provider": "Git",
+    "url": "https://git-scm.com/book/en/v2",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "software-41",
+    "topic": "software",
+    "aliases": [
+      "software engineering",
+      "object oriented",
+      "oop",
+      "java",
+      "software design"
+    ],
+    "careers": [
+      "Software Engineer",
+      "Web Developer"
+    ],
+    "title": "GitHub Skills",
+    "provider": "GitHub",
+    "url": "https://skills.github.com/",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "software-42",
+    "topic": "software",
+    "aliases": [
+      "software engineering",
+      "object oriented",
+      "oop",
+      "java",
+      "software design"
+    ],
+    "careers": [
+      "Software Engineer",
+      "Web Developer"
+    ],
+    "title": "CS50x",
+    "provider": "Harvard",
+    "url": "https://cs50.harvard.edu/x/",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "network-43",
+    "topic": "network",
+    "aliases": [
+      "computer networks",
+      "networking",
+      "data communication",
+      "network"
+    ],
+    "careers": [
+      "Cybersecurity Engineer",
+      "Cloud Engineer",
+      "Software Engineer"
+    ],
+    "title": "Computer Networking",
+    "provider": "Stanford",
+    "url": "https://cs144.github.io/",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "network-44",
+    "topic": "network",
+    "aliases": [
+      "computer networks",
+      "networking",
+      "data communication",
+      "network"
+    ],
+    "careers": [
+      "Cybersecurity Engineer",
+      "Cloud Engineer",
+      "Software Engineer"
+    ],
+    "title": "Computer Networking: Principles, Protocols and Practice",
+    "provider": "Olivier Bonaventure",
+    "url": "https://www.computer-networking.info/",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "network-45",
+    "topic": "network",
+    "aliases": [
+      "computer networks",
+      "networking",
+      "data communication",
+      "network"
+    ],
+    "careers": [
+      "Cybersecurity Engineer",
+      "Cloud Engineer",
+      "Software Engineer"
+    ],
+    "title": "Introduction to Computer Networking",
+    "provider": "MIT OCW",
+    "url": "https://ocw.mit.edu/courses/6-829-computer-networks-fall-2002/",
+    "level": "Advanced",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "security-46",
+    "topic": "security",
+    "aliases": [
+      "cybersecurity",
+      "cyber security",
+      "cryptography",
+      "information security",
+      "network security"
+    ],
+    "careers": [
+      "Cybersecurity Engineer"
+    ],
+    "title": "Web Security Academy",
+    "provider": "PortSwigger",
+    "url": "https://portswigger.net/web-security",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "security-47",
+    "topic": "security",
+    "aliases": [
+      "cybersecurity",
+      "cyber security",
+      "cryptography",
+      "information security",
+      "network security"
+    ],
+    "careers": [
+      "Cybersecurity Engineer"
+    ],
+    "title": "Cryptography",
+    "provider": "CryptoHack",
+    "url": "https://cryptohack.org/courses/",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "security-48",
+    "topic": "security",
+    "aliases": [
+      "cybersecurity",
+      "cyber security",
+      "cryptography",
+      "information security",
+      "network security"
+    ],
+    "careers": [
+      "Cybersecurity Engineer"
+    ],
+    "title": "Security Engineering",
+    "provider": "Ross Anderson",
+    "url": "https://www.cl.cam.ac.uk/~rja14/book.html",
+    "level": "Advanced",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "security-49",
+    "topic": "security",
+    "aliases": [
+      "cybersecurity",
+      "cyber security",
+      "cryptography",
+      "information security",
+      "network security"
+    ],
+    "careers": [
+      "Cybersecurity Engineer"
+    ],
+    "title": "OverTheWire Bandit",
+    "provider": "OverTheWire",
+    "url": "https://overthewire.org/wargames/bandit/",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "systems-50",
+    "topic": "systems",
+    "aliases": [
+      "operating system",
+      "linux",
+      "unix",
+      "computer architecture"
+    ],
+    "careers": [
+      "Software Engineer",
+      "Cybersecurity Engineer",
+      "Cloud Engineer",
+      "Data Engineer"
+    ],
+    "title": "Operating Systems: Three Easy Pieces",
+    "provider": "University of Wisconsin",
+    "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "systems-51",
+    "topic": "systems",
+    "aliases": [
+      "operating system",
+      "linux",
+      "unix",
+      "computer architecture"
+    ],
+    "careers": [
+      "Software Engineer",
+      "Cybersecurity Engineer",
+      "Cloud Engineer",
+      "Data Engineer"
+    ],
+    "title": "Linux Journey",
+    "provider": "Linux Journey",
+    "url": "https://linuxjourney.com/",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "systems-52",
+    "topic": "systems",
+    "aliases": [
+      "operating system",
+      "linux",
+      "unix",
+      "computer architecture"
+    ],
+    "careers": [
+      "Software Engineer",
+      "Cybersecurity Engineer",
+      "Cloud Engineer",
+      "Data Engineer"
+    ],
+    "title": "Missing Semester",
+    "provider": "MIT",
+    "url": "https://missing.csail.mit.edu/",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "systems-53",
+    "topic": "systems",
+    "aliases": [
+      "operating system",
+      "linux",
+      "unix",
+      "computer architecture"
+    ],
+    "careers": [
+      "Software Engineer",
+      "Cybersecurity Engineer",
+      "Cloud Engineer",
+      "Data Engineer"
+    ],
+    "title": "Computer System Engineering",
+    "provider": "MIT OCW",
+    "url": "https://ocw.mit.edu/courses/6-033-computer-system-engineering-spring-2018/",
+    "level": "Advanced",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "cloud-54",
+    "topic": "cloud",
+    "aliases": [
+      "cloud computing",
+      "devops",
+      "distributed systems",
+      "container"
+    ],
+    "careers": [
+      "Cloud Engineer",
+      "Data Engineer",
+      "Software Engineer"
+    ],
+    "title": "Docker Get Started",
+    "provider": "Docker",
+    "url": "https://docs.docker.com/get-started/",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "cloud-55",
+    "topic": "cloud",
+    "aliases": [
+      "cloud computing",
+      "devops",
+      "distributed systems",
+      "container"
+    ],
+    "careers": [
+      "Cloud Engineer",
+      "Data Engineer",
+      "Software Engineer"
+    ],
+    "title": "Kubernetes Basics",
+    "provider": "Kubernetes",
+    "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "cloud-56",
+    "topic": "cloud",
+    "aliases": [
+      "cloud computing",
+      "devops",
+      "distributed systems",
+      "container"
+    ],
+    "careers": [
+      "Cloud Engineer",
+      "Data Engineer",
+      "Software Engineer"
+    ],
+    "title": "Terraform tutorials",
+    "provider": "HashiCorp",
+    "url": "https://developer.hashicorp.com/terraform/tutorials",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "cloud-57",
+    "topic": "cloud",
+    "aliases": [
+      "cloud computing",
+      "devops",
+      "distributed systems",
+      "container"
+    ],
+    "careers": [
+      "Cloud Engineer",
+      "Data Engineer",
+      "Software Engineer"
+    ],
+    "title": "Cloud Computing Fundamentals",
+    "provider": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "cloud-58",
+    "topic": "cloud",
+    "aliases": [
+      "cloud computing",
+      "devops",
+      "distributed systems",
+      "container"
+    ],
+    "careers": [
+      "Cloud Engineer",
+      "Data Engineer",
+      "Software Engineer"
+    ],
+    "title": "Distributed Systems",
+    "provider": "MIT",
+    "url": "https://pdos.csail.mit.edu/6.824/",
+    "level": "Advanced",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "data-59",
+    "topic": "data",
+    "aliases": [
+      "data science",
+      "data analytics",
+      "data mining",
+      "big data",
+      "data engineering"
+    ],
+    "careers": [
+      "Data Scientist",
+      "Data Engineer",
+      "AI/ML Engineer"
+    ],
+    "title": "Pandas",
+    "provider": "Kaggle",
+    "url": "https://www.kaggle.com/learn/pandas",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "data-60",
+    "topic": "data",
+    "aliases": [
+      "data science",
+      "data analytics",
+      "data mining",
+      "big data",
+      "data engineering"
+    ],
+    "careers": [
+      "Data Scientist",
+      "Data Engineer",
+      "AI/ML Engineer"
+    ],
+    "title": "Data Visualization",
+    "provider": "Kaggle",
+    "url": "https://www.kaggle.com/learn/data-visualization",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "data-61",
+    "topic": "data",
+    "aliases": [
+      "data science",
+      "data analytics",
+      "data mining",
+      "big data",
+      "data engineering"
+    ],
+    "careers": [
+      "Data Scientist",
+      "Data Engineer",
+      "AI/ML Engineer"
+    ],
+    "title": "Data Cleaning",
+    "provider": "Kaggle",
+    "url": "https://www.kaggle.com/learn/data-cleaning",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "data-62",
+    "topic": "data",
+    "aliases": [
+      "data science",
+      "data analytics",
+      "data mining",
+      "big data",
+      "data engineering"
+    ],
+    "careers": [
+      "Data Scientist",
+      "Data Engineer",
+      "AI/ML Engineer"
+    ],
+    "title": "Data Science for Beginners",
+    "provider": "Microsoft",
+    "url": "https://github.com/microsoft/Data-Science-For-Beginners",
+    "level": "Beginner",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "data-63",
+    "topic": "data",
+    "aliases": [
+      "data science",
+      "data analytics",
+      "data mining",
+      "big data",
+      "data engineering"
+    ],
+    "careers": [
+      "Data Scientist",
+      "Data Engineer",
+      "AI/ML Engineer"
+    ],
+    "title": "Data Engineering Zoomcamp",
+    "provider": "DataTalksClub",
+    "url": "https://github.com/DataTalksClub/data-engineering-zoomcamp",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  },
+  {
+    "id": "data-64",
+    "topic": "data",
+    "aliases": [
+      "data science",
+      "data analytics",
+      "data mining",
+      "big data",
+      "data engineering"
+    ],
+    "careers": [
+      "Data Scientist",
+      "Data Engineer",
+      "AI/ML Engineer"
+    ],
+    "title": "Spark quick start",
+    "provider": "Apache Spark",
+    "url": "https://spark.apache.org/docs/latest/quick-start.html",
+    "level": "Intermediate",
+    "access": "Free learning materials",
+    "verified": false
+  }
+]

@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException
 import pandas as pd
+from backend.services.course_recommender import recommend_free_courses
 
 from backend.database import get_connection
 
@@ -372,6 +373,8 @@ def get_student_analysis(student_id: str):
 
             "subjects":
                 subjects,
+
+            "free_courses": recommend_free_courses(profile_data, subjects),
 
             # -------------------------------------------------
             # SEMESTER-WISE SUMMARY
