@@ -119,7 +119,11 @@ async def create_document_quiz(
     finally:
         await file.close()
     try:
-        quiz = await run_in_threadpool(generate_quiz, subject.strip() or "Study material", topic.strip() or "Document concepts", text)
+        profile = await run_in_threadpool(load_learning_profile, owner)
+        evidence = profile.get('quiz_intelligence', {}).get('categories', {}).get('document', {})
+        difficulty = 'beginner' if evidence.get('attempts', 0) >= 2 and evidence.get('accuracy', 100) < 60 else 'intermediate'
+        quiz = await run_in_threadpool(generate_quiz, subject.strip() or "Study material", topic.strip() or "Document concepts", text, difficulty=difficulty)
+        quiz['difficulty'] = difficulty
         quiz_id = secrets.token_urlsafe(32)
         store_quiz(quiz_id, quiz, owner, "document")
         return {"success": True, "quiz_id": quiz_id, "quiz": _public_quiz(quiz)}

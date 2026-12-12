@@ -2,6 +2,7 @@
 import math
 import re
 from collections import defaultdict
+from backend.services.quiz_intelligence import summarize_quizzes, overall_learning
 
 
 def norm(value):
@@ -40,6 +41,7 @@ def build_profile(profile, subjects, attempts, progress, catalog):
             excluded += 1
             continue
         quizzes[next(iter(matches))].append(q)
+    intelligence = summarize_quizzes(attempts, names, latest)
     courses = {c['id']: c for c in catalog}
     career = norm(profile.get('career_goal'))
     result = []
@@ -78,7 +80,7 @@ def build_profile(profile, subjects, attempts, progress, catalog):
             career_related=career_related, study_priority=round(min(100,priority),1),
             course_visits=sum(p['click_count'] for p in activity), courses_completed=sum(p['status']=='completed' for p in activity)))
     result.sort(key=lambda r: (-r['study_priority'], str(r['subject'])))
-    return dict(version='5.0.3', career_goal=profile.get('career_goal'), subjects=result,
+    return dict(version='5.0.3', unified_version='4.6', quiz_intelligence=intelligence, overall_learning=overall_learning(result, intelligence), career_goal=profile.get('career_goal'), subjects=result,
         engagement=dict(total_visits=sum(p['click_count'] for p in progress), unique_accessed=sum(p['click_count']>0 for p in progress),
         in_progress=sum(p['status']=='in_progress' for p in progress), completed_self_reported=sum(p['status']=='completed' for p in progress)),
         quiz_records_considered=len(attempts), excluded_quiz_records=excluded,

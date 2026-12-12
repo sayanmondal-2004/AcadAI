@@ -90,7 +90,7 @@ REQUIRED JSON FORMAT:
 """
 
     prompt = f"""SUBJECT:\n{subject}\n\nTOPIC:\n{topic}\n\nGenerate the quiz now using the required JSON format. Return all 5 complete questions. Ensure the JSON is complete, with no text before or after it."""
-    if document_text is None and difficulty in ('beginner','intermediate','advanced'):
+    if difficulty in ('beginner','intermediate','advanced'):
         guidance = {'beginner':'fundamental concepts and simple examples', 'intermediate':'application and conceptual reasoning', 'advanced':'multi-step reasoning and challenging applications'}
         system_prompt += "\nTarget difficulty: " + guidance[difficulty] + ". Keep questions within the requested subject and topic."
     if document_text is not None:

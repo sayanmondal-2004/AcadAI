@@ -26,9 +26,17 @@ def build_timetable(profile, weekly_hours, courses=(), progress=()):
     total = int((Decimal(str(weekly_hours))*60).quantize(Decimal('1'), rounding=ROUND_HALF_UP))
     subjects = sorted(profile['subjects'], key=lambda s: (-s['study_priority'],str(s['subject'])))
     if not subjects: raise ValueError('Add academic subjects before generating a plan.')
+    # One optional enrichment block, kept distinct from academic mastery.
+    interests=profile.get('quiz_intelligence',{}).get('interests',[])
+    known={norm(s['subject']) for s in subjects}|{norm(s['course_code']) for s in subjects}
+    extra=next((x for x in interests if x['subject'] not in known),None)
+    if not extra and profile.get('quiz_intelligence',{}).get('categories',{}).get('document',{}).get('attempts',0):
+        extra={'category':'document','subject':'recent study material'}
+    enrichment=min(total//10,45) if extra and total>=120 else 0
+    academic_total=total-enrichment
     # Give each subject a small baseline when the budget permits.
-    baseline = min(10,total//len(subjects))
-    shares = allocate(total-baseline*len(subjects), [max(5,s['study_priority']) for s in subjects])
+    baseline = min(10,academic_total//len(subjects))
+    shares = allocate(academic_total-baseline*len(subjects), [max(5,s['study_priority']) for s in subjects])
     status = {r['course_id']:r['status'] for r in progress}
     plan=[]; tasks=[]
     for s,share in zip(subjects,shares):
@@ -48,6 +56,11 @@ def build_timetable(profile, weekly_hours, courses=(), progress=()):
             while left:
                 chunk=min(45,left); left-=chunk
                 tasks.append(dict(course_code=s['course_code'],subject=s['subject'],activity=a['activity'],minutes=chunk))
+    if enrichment:
+        label='Independent learning: ' + extra['subject'] if extra['category']=='independent' else 'Document review: ' + extra['subject']
+        activity='Review and self-assessment'
+        plan.append(dict(course_code='ENRICHMENT',course_name=label,marks=None,attendance=None,priority=0,weekly_hours=round(enrichment/60,4),weekly_minutes=enrichment,activities=[dict(activity=activity,minutes=enrichment)],reason='Optional enrichment from recent quiz interests; not academic mastery.',resource=None))
+        tasks.append(dict(course_code='ENRICHMENT',subject=label,activity=activity,minutes=enrichment))
     # Spread workload over seven days, with exact daily capacity and no lost minutes.
     days=[dict(day=d,minutes=0,sessions=[]) for d in DAYS]
     capacities=allocate(total,[1]*7)
