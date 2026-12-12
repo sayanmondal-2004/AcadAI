@@ -423,6 +423,9 @@
     async function loadDashboard() {
 
       try {
+        // Start independent analysis immediately; handle rejection even if student lookup fails.
+        const analysisPending = authenticatedFetch(`${API_URL}/students/${STUDENT_ID}/analysis`)
+          .then(response => ({response}), error => ({error}));
 
         // ==================================
         // 1. LOAD STUDENT
@@ -519,9 +522,9 @@
         // 3. LOAD ACADEMIC ANALYSIS
         // ==================================
 
-        const analysisResponse = await authenticatedFetch(
-          `${API_URL}/students/${STUDENT_ID}/analysis`
-        );
+        const analysisResult = await analysisPending;
+        if (analysisResult.error) throw analysisResult.error;
+        const analysisResponse = analysisResult.response;
 
 
         if (!analysisResponse.ok) {

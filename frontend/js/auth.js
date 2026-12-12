@@ -4,6 +4,8 @@
 
 const API_URL = "https://acad-ai-backend-6494.onrender.com";
 
+const pendingProfileReads = new Map();
+
 function authenticatedFetch(input, options = {}) {
     const url = new URL(input, window.location.href);
     if (url.origin !== new URL(API_URL).origin) {
@@ -12,7 +14,20 @@ function authenticatedFetch(input, options = {}) {
     const headers = new Headers(options.headers || {});
     const token = localStorage.getItem("access_token");
     if (token) headers.set("Authorization", "Bearer " + token);
-    return fetch(url.href, {...options, headers, redirect: "error"});
+    const request = () => fetch(url.href, {...options, headers, redirect: "error"});
+    // Coalesce only identical, default GET profile reads while in flight.
+    // No persistent cache, no mutation retries, no cross-token sharing.
+    if (Object.keys(options).length === 0 &&
+        /^\/(?:auth\/profile|students)\/[^/]+$/.test(url.pathname)) {
+        const key = JSON.stringify([url.href, token]);
+        let pending = pendingProfileReads.get(key);
+        if (!pending) {
+            pending = request().finally(() => pendingProfileReads.delete(key));
+            pendingProfileReads.set(key, pending);
+        }
+        return pending.then(response => response.clone());
+    }
+    return request();
 }
 
 const STUDENT_ID = localStorage.getItem("student_id");

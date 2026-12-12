@@ -111,7 +111,8 @@ def get_connection():
 
     connection = psycopg.connect(
         DATABASE_URL,
-        row_factory=dict_row
+        row_factory=dict_row,
+        connect_timeout=10
     )
 
     return CompatibleConnection(connection)

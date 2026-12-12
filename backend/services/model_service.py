@@ -1,6 +1,7 @@
 import os
 import logging
 import requests
+from threading import local
 
 logger = logging.getLogger(__name__)
 AI_PROVIDER = os.getenv("AI_PROVIDER", "ollama").lower()
@@ -8,6 +9,14 @@ OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:1b")
 OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "openrouter/free")
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 CONCISE_INSTRUCTION = "Answer directly and helpfully. Do not invent personal data."
+
+_http = local()
+
+def _http_session():
+    # Each worker thread owns its session; no shared mutable request headers.
+    if not hasattr(_http, 'session'):
+        _http.session = requests.Session()
+    return _http.session
 
 class AIError(RuntimeError):
     pass
@@ -37,7 +46,7 @@ def generate_with_openrouter(prompt, system_prompt="", max_tokens=1200, *, json_
         payload["response_format"] = {"type":"json_object"}
         payload["reasoning"] = {"enabled":False}
     try:
-        response = requests.post(OPENROUTER_URL, headers={"Authorization":f"Bearer {key}","Content-Type":"application/json","HTTP-Referer":"https://acad-ai.vercel.app","X-Title":"AcadAI"}, json=payload, timeout=(5,45 if json_mode else 180))
+        response = _http_session().post(OPENROUTER_URL, headers={"Authorization":f"Bearer {key}","Content-Type":"application/json","HTTP-Referer":"https://acad-ai.vercel.app","X-Title":"AcadAI"}, json=payload, timeout=(5,45 if json_mode else 180))
         if not response.ok:
             raise AIError(f"OpenRouter HTTP {response.status_code}")
         data = response.json()

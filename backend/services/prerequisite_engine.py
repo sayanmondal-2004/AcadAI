@@ -1,4 +1,5 @@
 import json
+from functools import lru_cache
 import re
 import pandas as pd
 import networkx as nx
@@ -48,6 +49,7 @@ def load_prerequisite_graph():
 # LOAD COURSE CATALOG
 # ============================================================
 
+@lru_cache(maxsize=1)
 def load_course_catalog():
 
     with open(
@@ -303,7 +305,8 @@ def find_eligible_courses(
     academic_records
 ):
 
-    graph = load_prerequisite_graph()
+    # Eligibility currently uses catalog prerequisites only; graph is unused.
+    graph = None
 
     catalog = load_course_catalog()
 

@@ -84,12 +84,14 @@ class SecurityMiddleware:
                 if len(body)+len(chunk)>cap: return await reject(413, 'Request too large.')
                 body.extend(chunk)
                 if not msg.get('more_body', False): break
+            payload = bytes(body)
+            del body
             delivered = False
             original_receive = receive
             async def replay():
                 nonlocal delivered
                 if delivered: return await original_receive()
                 delivered = True
-                return {'type':'http.request','body':bytes(body),'more_body':False}
+                return {'type':'http.request','body':payload,'more_body':False}
             receive = replay
         await self.app(scope, receive, secure_send)
