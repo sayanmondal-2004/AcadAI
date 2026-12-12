@@ -310,10 +310,17 @@ def chat_with_advisor(student_id: str, request: ChatRequest, sid: str = Depends(
     message = request.message.strip()
     if not message or len(message)>4000: raise HTTPException(400,'Enter a message of 1–4000 characters.')
     context = {}
-    try:
-        context = get_student_context(sid) or {}
-    except Exception as exc:
-        logging.getLogger(__name__).warning('Academic context unavailable: %s',type(exc).__name__)
+    if not request.use_document:
+        try:
+            context = get_student_context(sid) or {}
+        except Exception as exc:
+            logging.getLogger(__name__).warning('Academic context unavailable: %s',type(exc).__name__)
+        try:
+            from backend.routes.learning import load_learning_profile
+            from backend.services.chat_learning_context import compact_learning_context
+            context = {**context, 'learning_summary': compact_learning_context(load_learning_profile(sid), message)}
+        except Exception as exc:
+            logging.getLogger(__name__).warning('Learning context unavailable: %s',type(exc).__name__)
     logging.getLogger(__name__).warning('Chat memory v2.1.1 request: existing_session=%s', request.session_id is not None)
     session = request.session_id or memory.create(sid)['id']
     try:
