@@ -647,9 +647,22 @@
                     add('p', c.weak_subject ? 'High priority · Weak subject' : c.career_match ? 'Career growth' : 'Quiz interest', c.weak_subject ? 'text-xs font-semibold text-amber-600' : 'text-xs font-semibold text-indigo-600');
                     add('h4', c.title, 'font-bold break-words');
                     add('p', c.provider + ' · ' + c.level, 'text-xs text-slate-500');
-                    add('p', 'Free learning materials', 'text-xs font-semibold text-emerald-600');
-                    add('p', c.reason, 'text-sm text-slate-600');
-                    add('p', 'Relevance score: ' + c.score + '/100', 'text-xs text-slate-500');
+                    const displayReason = String(c.reason ?? "").replace(/\bBuild skills for your career goal\.(?:\s*)/gi, "").trim();
+                    if (displayReason) add('p', displayReason, 'text-sm text-slate-600');
+                    if (c.score != null && Number.isFinite(Number(c.score))) {
+                        const score = Math.max(0, Math.min(100, Number(c.score)));
+                        add('p', `Relevance: ${score}/100`, 'text-xs font-medium text-slate-500');
+                        const track = add('div', '', 'h-1.5 overflow-hidden rounded-full bg-slate-200');
+                        track.setAttribute('role', 'progressbar');
+                        track.setAttribute('aria-label', 'Course relevance');
+                        track.setAttribute('aria-valuemin', '0');
+                        track.setAttribute('aria-valuemax', '100');
+                        track.setAttribute('aria-valuenow', String(score));
+                        const bar = document.createElement('div');
+                        bar.className = 'h-full rounded-full bg-emerald-500';
+                        bar.style.width = `${score}%`;
+                        track.append(bar);
+                    }
                     try {
                         const url = new URL(c.url);
                         if (url.protocol === 'https:') {

@@ -920,8 +920,8 @@
         add("p", c.weak_subject ? "High priority · Weak subject" : c.career_match ? "Career growth" : "Quiz interest", c.weak_subject ? "text-xs font-semibold text-amber-600" : "text-xs font-semibold text-indigo-600");
         add("h3", c.title, "text-sm font-bold text-slate-800");
         add("p", [c.provider, c.level].filter(Boolean).join(" · "), "text-xs text-slate-500");
-        add("p", "Free learning materials", "text-xs font-semibold text-emerald-600");
-        if (c.reason) add("p", c.reason, "text-xs leading-5 text-slate-600");
+        const displayReason = String(c.reason ?? "").replace(/\bBuild skills for your career goal\.(?:\s*)/gi, "").trim();
+        if (displayReason) add("p", displayReason, "text-xs leading-5 text-slate-600");
         if (c.score != null && Number.isFinite(Number(c.score))) {
           const score = Math.max(0, Math.min(100, Number(c.score)));
           add("p", `Relevance: ${score}/100`, "text-xs font-medium text-slate-500");
