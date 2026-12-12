@@ -69,7 +69,15 @@ html body #chat-history { display: none !important; }
 .history-picker { position:relative; flex:none; width:36px; height:36px; display:grid; place-items:center; }
 .history-picker i { color:var(--ink); pointer-events:none; }
 html body .history-picker #chat-history { display:block !important; position:absolute; inset:0; width:100%; height:100%; min-width:0; max-width:none; opacity:0; cursor:pointer; }
-.history-picker:focus-within { outline:2px solid var(--accent); border-radius:8px; }
+html[data-theme] .history-picker:focus-within { outline:none; }
+html[data-theme] .history-picker:has(select:focus-visible) { outline:2px solid var(--accent); border-radius:8px; }
+html[data-theme] .composer textarea:focus { outline:none; box-shadow:none; }
+html[data-theme] .composer:has(textarea:focus-visible) { border-color:var(--accent); }
+.composer .attach-button {background:transparent;color:var(--ink);}
+.composer .attach-button:hover {background:var(--hover);}
+.pdf-chip {display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:6px;border:1px solid var(--line);border-radius:12px;font-size:13px;}
+.pdf-chip[hidden]{display:none;}.pdf-chip span{flex:1;min-width:0;overflow-wrap:anywhere;}
+.composer{gap:6px;}
 
 /* Keep destructive chat actions on the right in both layouts. */
 .chat-toolbar .chat-actions-right { margin-left:auto; display:flex; align-items:center; gap:6px; }
@@ -403,7 +411,7 @@ html body .chat-toolbar #delete-chat:not(:disabled):hover, html body .chat-toolb
 <button onclick="askQuestion('How is my attendance?')"><i class="fa-solid fa-calendar-check"></i> Review attendance</button>
 <button onclick="askQuestion('Help me learn Python')"><i class="fa-solid fa-code"></i> Learn Python</button>
 </div></div></div>
-<div class="composer-area"><p id="chat-status" role="status"></p><form onsubmit="sendMessage(event)" class="composer"><span class="history-picker" title="Conversation history"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><select id="chat-history" aria-label="Conversation history"></select></span><textarea id="chat-input" rows="1" maxlength="4000" placeholder="Message AcadAI" aria-label="Message AcadAI"></textarea><button type="submit" aria-label="Send message"><i class="fa-solid fa-arrow-up"></i></button></form><p class="disclaimer">AcadAI can make mistakes. Verify important information. Chat history and relevant academic context may be sent to your AI provider.</p></div>
+<div class="composer-area"><p id="chat-status" role="status"></p><div id="pdf-chip" class="pdf-chip" hidden><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span id="pdf-name"></span><button id="remove-pdf" type="button" aria-label="Remove PDF"><i class="fa-solid fa-xmark"></i></button></div><form onsubmit="sendMessage(event)" class="composer"><span class="history-picker" title="Conversation history"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><select id="chat-history" aria-label="Conversation history"></select></span><button id="attach-pdf" class="attach-button" type="button" title="Attach PDF" aria-label="Attach PDF"><i class="fa-solid fa-paperclip"></i></button><input id="pdf-input" type="file" accept=".pdf,application/pdf" hidden><textarea id="chat-input" rows="1" maxlength="4000" placeholder="Message AcadAI" aria-label="Message AcadAI"></textarea><button type="submit" aria-label="Send message"><i class="fa-solid fa-arrow-up"></i></button></form><p class="disclaimer">AcadAI can make mistakes. Verify important information. Chat history, relevant academic context and selected PDF excerpts may be sent to your AI provider. PDFs are temporary (up to 1 hour).</p></div>
 </section>
             </main>
 
@@ -792,16 +800,22 @@ html body .chat-toolbar #delete-chat:not(:disabled):hover, html body .chat-toolb
         const welcome = chatBox.innerHTML;
         const status = document.getElementById('chat-status');
         const base = `${API_URL}/students/${encodeURIComponent(STUDENT_ID)}/chat`;
+        let attachedPDF=null;
+        function showPDF(doc){attachedPDF=doc;document.getElementById('pdf-chip').hidden=!doc;document.getElementById('pdf-name').textContent=doc?`${doc.name} · ${doc.page_count} pages`:'';}
+        const pdfPath=()=>`/sessions/${activeSession}/document`;
+        document.getElementById('attach-pdf').onclick=()=>document.getElementById('pdf-input').click();
+        document.getElementById('pdf-input').onchange=e=>{const file=e.target.files[0];e.target.value='';if(!file||busy)return;if(!/\.pdf$/i.test(file.name)||!file.size||file.size>25*1024*1024){status.textContent='Choose a PDF up to 25 MB.';return;}action(async()=>{if(!activeSession){const row=await chatApi('/sessions','POST');activeSession=row.id;await refreshSessions();}status.textContent='Reading PDF…';const form=new FormData();form.append('file',file);const data=await chatApi(pdfPath(),'POST',form);showPDF(data.document);status.textContent='PDF ready. Ask a question.';});};
+        document.getElementById('remove-pdf').onclick=()=>action(async()=>{await chatApi(pdfPath(),'DELETE');showPDF(null);});
         function setBusy(value) {
             busy=value; renderHistory();
-            document.querySelectorAll('#new-chat,#rename-chat,#delete-chat,#clear-chat,#chat-history,#chat-input,form button[type=submit]').forEach(el=>el.disabled=value);
+            document.querySelectorAll('#new-chat,#rename-chat,#delete-chat,#clear-chat,#chat-history,#chat-input,#attach-pdf,#remove-pdf,#pdf-input,form button[type=submit]').forEach(el=>el.disabled=value);
             document.getElementById("rename-chat").disabled=value||!activeSession;
             document.getElementById("delete-chat").disabled=value||!activeSession;
         }
         async function chatApi(path='', method='GET', body) {
-            const response=await fetch(base+path,{method,headers:{'Authorization':'Bearer '+localStorage.getItem('access_token'),'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});
+            const response=await fetch(base+path,{method,headers:{'Authorization':'Bearer '+localStorage.getItem('access_token'),...(body instanceof FormData?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{body:body instanceof FormData?body:JSON.stringify(body)})});
             if(response.status===401){logout();throw new Error('Sign in again.');}
-            const data=await response.json();
+            const data=await response.json().catch(()=>({}));
             if(!response.ok) throw new Error(typeof data.detail==='string'?data.detail:'Chat request failed.');
             return data;
         }
@@ -815,6 +829,8 @@ html body .chat-toolbar #delete-chat:not(:disabled):hover, html body .chat-toolb
         }
         async function openSession(id) {
             const rows=id?await chatApi(`/sessions/${id}/messages`):[];
+            const doc=id?await chatApi(`/sessions/${id}/document`):{document:null};
+            showPDF(doc.document);
             activeSession=id||null; oldest=rows[0]?.id??null;
             chatBox.innerHTML=rows.length?'':welcome;
             for(const row of rows) addMessage(row.content,row.role==='user'?'user':'ai');
@@ -823,7 +839,7 @@ html body .chat-toolbar #delete-chat:not(:disabled):hover, html body .chat-toolb
         }
         async function action(fn) {
             if(busy)return;
-            setBusy(true);
+            setBusy(true);status.textContent="";
             try {await fn();} catch(e){status.textContent=e.message;} finally {setBusy(false);}
         }
         document.getElementById('new-chat').onclick=()=>action(async()=>{await openSession(null);});
@@ -843,7 +859,7 @@ html body .chat-toolbar #delete-chat:not(:disabled):hover, html body .chat-toolb
                 const user=addMessage(question,'user'); input.value='';resizeComposer();
                 const thinking=addMessage('Thinking...','ai');
                 try {
-                    const data=await chatApi('','POST',{message:question,session_id:activeSession});
+                    const data=await chatApi('','POST',{message:question,session_id:activeSession,use_document:!!attachedPDF});
                     if (String(data.session_id) !== String(activeSession)) throw new Error('Conversation mismatch. Reload your chat before continuing.');
                     thinking.remove();addMessage(data.response,'ai');
                 } catch(e){thinking.remove();user.remove();if(!chatBox.children.length)chatBox.innerHTML=welcome;input.value=question;resizeComposer();throw e;}

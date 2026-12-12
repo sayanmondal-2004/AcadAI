@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from uuid import UUID
 import logging
 from backend.services.chat_auth import require_owner
@@ -24,9 +24,13 @@ router = APIRouter(
 )
 
 
+from backend.services import chat_documents as documents
+from backend.services.document_service import extract_pdf_pages, MAX_FILE_BYTES
+
 class ChatRequest(BaseModel):
     message: str
     session_id: UUID | None = None
+    use_document: bool = False
 
 
 def get_student_context(student_id: str):
@@ -258,12 +262,43 @@ def rename_session(student_id: str, session_id: UUID, request: RenameRequest, si
 @router.delete('/{student_id}/chat/sessions/{session_id}')
 def delete_session(student_id: str, session_id: UUID, sid: str = Depends(require_owner)):
     memory.delete(sid,session_id)
+    documents.remove(sid,session_id)
     return {'success':True}
 
 @router.delete('/{student_id}/chat/history')
 def clear_history(student_id: str, sid: str = Depends(require_owner)):
     memory.delete(sid)
+    documents.remove(sid)
     return {'success':True}
+
+@router.get('/{student_id}/chat/sessions/{session_id}/document')
+def document_status(student_id: str, session_id: UUID, sid: str = Depends(require_owner)):
+    with memory.transaction() as cur:
+        memory.owned(cur,sid,session_id)
+    return {'document':documents.metadata(documents.get(sid,session_id))}
+
+@router.post('/{student_id}/chat/sessions/{session_id}/document')
+def upload_document(student_id: str, session_id: UUID, file: UploadFile = File(...), sid: str = Depends(require_owner)):
+    with memory.transaction() as cur:
+        memory.owned(cur,sid,session_id)
+    try:
+        name = (file.filename or '').replace(chr(92),'/').split('/')[-1][:200]
+        if not name.lower().endswith('.pdf'):
+            raise ValueError('Only PDF files are supported.')
+        pages = extract_pdf_pages(file.file.read(MAX_FILE_BYTES+1))
+        documents.save(sid,session_id,name,pages)
+        return {'document':documents.metadata(documents.get(sid,session_id))}
+    except ValueError as exc:
+        raise HTTPException(400,str(exc)) from None
+    finally:
+        file.file.close()
+
+@router.delete('/{student_id}/chat/sessions/{session_id}/document')
+def remove_document(student_id: str, session_id: UUID, sid: str = Depends(require_owner)):
+    with memory.transaction() as cur:
+        memory.owned(cur,sid,session_id,True)
+        documents.remove(sid,session_id)
+    return {'document':None}
 
 @router.post('/{student_id}/chat')
 def chat_with_advisor(student_id: str, request: ChatRequest, sid: str = Depends(require_owner)):
@@ -277,7 +312,14 @@ def chat_with_advisor(student_id: str, request: ChatRequest, sid: str = Depends(
     logging.getLogger(__name__).warning('Chat memory v2.1.1 request: existing_session=%s', request.session_id is not None)
     session = request.session_id or memory.create(sid)['id']
     try:
-        response = memory.respond(sid,session,message,context,generate_ai_response)
+        doc = documents.get(sid,session) if request.use_document else None
+        if request.use_document and not doc:
+            raise HTTPException(409,'PDF expired or unavailable. Attach it again.')
+        def answer(question, academic, history=None, summary=''):
+            if doc:
+                return generate_ai_response(question, {}, history=history, summary='', document=doc)
+            return generate_ai_response(question, academic, history=history, summary=summary)
+        response = memory.respond(sid,session,message,context,answer)
     except HTTPException: raise
     except Exception as exc:
         logging.getLogger(__name__).warning('Chat generation failed: %s',type(exc).__name__)
