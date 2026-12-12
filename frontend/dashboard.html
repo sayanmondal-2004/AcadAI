@@ -26,6 +26,8 @@
 }
 </style>
 
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/theme.css">
 </head>
 
 <body class="min-h-screen bg-slate-50 font-sans text-slate-900">
@@ -147,7 +149,8 @@
               class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-indigo-600 text-white lg:hidden"><i
                 class="fa-solid fa-graduation-cap"></i></span>
             <div class="min-w-0">
-              <h1 class="truncate text-sm font-bold sm:text-base">Department of Computer Science &amp; Engineering</h1>
+              <button id="theme-toggle" class="acadai-theme-toggle" type="button" aria-label="Switch theme"><i class="fa-solid fa-moon" aria-hidden="true"></i><span>Dark mode</span></button>
+<h1 class="truncate text-sm font-bold sm:text-base">Department of Computer Science &amp; Engineering</h1>
               <p class="mt-0.5 text-xs text-slate-500">
                 Semester <span id="student-semester">--</span>
                 <span class="hidden sm:inline">
@@ -195,7 +198,7 @@
                 
             <button id="mobile-menu-button" type="button" aria-label="Open menu" title="Menu"
               class="lg:hidden grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50">
-              <i class="fa-solid fa-bars text-lg"></i>
+              <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
             </button>
 </div>
 
@@ -1874,6 +1877,7 @@
 })();
 </script>
 
+<script src="js/layout.js"></script>
 </body>
 
 </html>

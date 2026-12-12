@@ -54,6 +54,8 @@
     }
   </style>
 
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/theme.css">
 </head>
 
 <body class="min-h-screen bg-slate-50 text-slate-900">
@@ -105,7 +107,8 @@
       <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div class="flex min-h-16 items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div>
-            <h1 class="text-base font-bold sm:text-lg">Instant AI Quiz</h1>
+            <button id="theme-toggle" class="acadai-theme-toggle" type="button" aria-label="Switch theme"><i class="fa-solid fa-moon" aria-hidden="true"></i><span>Dark mode</span></button>
+<h1 class="text-base font-bold sm:text-lg">Instant AI Quiz</h1>
             <p class="mt-1 text-xs text-slate-500">Practice what you fear. Learn what you miss.</p>
           </div>
           <!-- <a href="dashboard.html"
@@ -113,7 +116,7 @@
               class="fa-solid fa-arrow-left mr-1"></i>Dashboard</a> -->
           <button id="mobile-menu-button" type="button" aria-label="Open menu" title="Menu"
             class="lg:hidden grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50">
-            <i class="fa-solid fa-bars text-lg"></i>
+            <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
           </button>
         </div>
       </header>
@@ -562,6 +565,7 @@
     })();
   </script>
 
+<script src="js/layout.js"></script>
 </body>
 
 </html>
