@@ -8,6 +8,9 @@ router = APIRouter(prefix='/students/{student_id}/learning-profile', tags=['Adap
 
 @router.get('')
 def learning_profile(student_id: str, owner: str = Depends(require_owner)):
+    return load_learning_profile(owner)
+
+def load_learning_profile(owner):
     conn = get_connection()
     try:
         cur = conn.cursor()
@@ -22,3 +25,16 @@ def learning_profile(student_id: str, owner: str = Depends(require_owner)):
     finally:
         conn.close()
     return build_profile(profile, subjects, attempts, progress, catalog())
+
+@router.get('/courses')
+def adaptive_courses(student_id: str, owner: str = Depends(require_owner)):
+    from backend.services.adaptive_recommendations import rank_courses
+    profile = load_learning_profile(owner)
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute('SELECT course_id, status FROM course_progress WHERE student_id=?', (owner,))
+        progress = cur.fetchall()
+    finally:
+        conn.close()
+    return {'free_courses': rank_courses(profile, progress, catalog())}

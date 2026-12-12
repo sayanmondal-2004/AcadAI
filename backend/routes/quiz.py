@@ -5,6 +5,8 @@ logger = logging.getLogger(__name__)
 import time
 from threading import RLock
 from backend.database import get_connection
+from backend.routes.learning import load_learning_profile
+from backend.services.adaptive_recommendations import quiz_level
 from backend.services.chat_auth import require_owner
 from fastapi import Depends, Header
 
@@ -77,7 +79,9 @@ def create_quiz(request: QuizRequest, owner: str = Depends(quiz_owner)):
         raise HTTPException(status_code=400, detail="Subject and topic are required.")
 
     try:
-        quiz = generate_quiz(subject, topic)
+        difficulty = quiz_level(load_learning_profile(owner), subject)
+        quiz = generate_quiz(subject, topic, difficulty=difficulty)
+        quiz["difficulty"] = difficulty
         if len(quiz.get("questions", [])) != QUIZ_QUESTION_COUNT:
             raise ValueError("Quiz generator did not return exactly five questions.")
 
@@ -180,9 +184,9 @@ def _submit(request, owner):
         conn = get_connection()
         cur = conn.cursor()
         cur.execute("""INSERT INTO quiz_attempts
-            (quiz_id, student_id, subject, topic, source, score, total, duration_seconds)
-            VALUES (?,?,?,?,?,?,?,?) ON CONFLICT (quiz_id) DO NOTHING
-            RETURNING quiz_id""", (request.quiz_id, owner, quiz["subject"], quiz["topic"], item["source"], score, QUIZ_QUESTION_COUNT, duration))
+            (quiz_id, student_id, subject, topic, source, difficulty, score, total, duration_seconds)
+            VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT (quiz_id) DO NOTHING
+            RETURNING quiz_id""", (request.quiz_id, owner, quiz["subject"], quiz["topic"], item["source"], quiz.get("difficulty", "unclassified"), score, QUIZ_QUESTION_COUNT, duration))
         if not cur.fetchone():
             raise HTTPException(409, "Quiz already recorded.")
         conn.commit()

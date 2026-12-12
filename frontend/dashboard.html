@@ -577,7 +577,14 @@
           "Academic analysis:",
           analysis
         );
-        renderDashboardFreeCourses(analysis.free_courses);
+        {
+                    let courses = analysis.free_courses;
+                    try {
+                        const r = await fetch(`${API_URL}/students/${STUDENT_ID}/learning-profile/courses`, {headers: {Authorization: "Bearer " + localStorage.getItem("access_token")}});
+                        if (r.ok) { const result = await r.json(); if (Array.isArray(result.free_courses)) courses = result.free_courses; }
+                    } catch (e) { console.warn("Adaptive courses unavailable", e); }
+                    renderDashboardFreeCourses(courses);
+                }
         renderRecommendations(analysis.recommendations);
 
 
