@@ -395,7 +395,7 @@
           </div>
           <p class="mb-3 text-xs text-slate-500">Free learning resources based on your marks and career goal. Course visits and saved progress are used to personalize learning.</p>
           <div id="dashboard-free-courses" class="grid grid-cols-2 gap-3 sm:gap-4" aria-live="polite"><p class="col-span-full text-sm text-slate-500">Loading personalized courses...</p></div>
-          <h3 class="mb-3 mt-6 border-t border-slate-200 pt-4 text-sm font-semibold">Academic guidance &amp; prerequisites</h3>
+          <h3 id="academic-guidance-heading" class="hidden mb-3 mt-6 border-t border-slate-200 pt-4 text-sm font-semibold">Academic guidance</h3>
           <div id="recommendation-cards" class="grid gap-3 md:grid-cols-2 xl:grid-cols-3 sm:gap-4"></div>
         </section>
       </main>
@@ -955,20 +955,13 @@
         return;
       }
 
-      if (
-        !recommendations ||
-        recommendations.length === 0
-      ) {
-
-        container.innerHTML = `
-            <div class="p-6 text-center text-slate-500">
-                No recommendations available.
-            </div>
-        `;
-
+      recommendations = (Array.isArray(recommendations) ? recommendations : []).filter(item => item && item.type !== "course");
+      document.getElementById("academic-guidance-heading").classList.toggle("hidden", recommendations.length === 0);
+      container.classList.toggle("hidden", recommendations.length === 0);
+      if (!recommendations.length) {
+        container.replaceChildren();
         return;
       }
-
 
       container.innerHTML = recommendations
         .map((item) => {
@@ -1006,13 +999,6 @@
 
           }
 
-          else if (item.type === "course") {
-
-            icon = "🎓";
-            badge = "Course";
-            badgeClass =
-              "bg-emerald-100 text-emerald-700";
-          }
 
 
           const prerequisites =
