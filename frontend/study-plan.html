@@ -53,7 +53,7 @@
             <div>
 
                 <!-- LOGO -->
-                <a href="dashboard.html" class="flex items-center gap-3 border-b border-slate-800 pb-6 text-white">
+                <button type="button" data-acadai-theme-toggle class="flex items-center gap-3 border-b border-slate-800 pb-6 text-white">
                     <span class="grid h-10 w-10 place-items-center
                         rounded-xl bg-indigo-600 text-lg">
                         <i class="fa-solid fa-graduation-cap"></i>
@@ -62,7 +62,7 @@
                     <span class="text-lg font-bold tracking-tight">
                         AcadAI Advisor
                     </span>
-                </a>
+                </button>
 
 
                 <!-- NAVIGATION -->
@@ -188,7 +188,7 @@
 
                     <div>
 
-                        <button id="theme-toggle" class="acadai-theme-toggle" type="button" aria-label="Switch theme"><i class="fa-solid fa-moon" aria-hidden="true"></i><span>Dark mode</span></button>
+                        
 <h1 class="text-base font-bold sm:text-lg">
                             Personalized Study Plan
                         </h1>
@@ -220,6 +220,7 @@
             <div id="mobile-acadai-menu"
                 class="fixed inset-x-0 bottom-0 top-16 z-40 hidden overflow-y-auto bg-[#020b3a] text-white lg:hidden">
                 <div class="mx-auto w-full max-w-xl px-4 pb-8 pt-4">
+<button type="button" data-acadai-theme-toggle class="acadai-brand mb-4 flex items-center gap-3 font-bold"><span class="grid h-10 w-10 place-items-center rounded-xl bg-indigo-600 text-white"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span><span>AcadAI Advisor</span></button>
                     <div class="mb-4 rounded-2xl border border-white/10 bg-white/5 p-4 shadow-lg">
                         <div class="flex items-center gap-4">
                             <button id="mobile-menu-profile-button" type="button"
@@ -388,7 +389,7 @@
 
                 <!-- SUMMARY -->
                 <section class="grid gap-4
-                    sm:grid-cols-2 lg:grid-cols-3">
+                    acadai-metric-grid acadai-study-metrics grid-cols-2 lg:grid-cols-3">
 
                     <!-- WEEKLY HOURS -->
                     <article class="rounded-xl border border-slate-200

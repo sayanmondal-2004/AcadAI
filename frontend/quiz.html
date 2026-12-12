@@ -62,9 +62,9 @@
   <div class="min-h-screen lg:flex">
     <aside
       class="hidden w-64 shrink-0 flex-col justify-between bg-slate-950 px-4 py-6 text-slate-300 lg:fixed lg:inset-y-0 lg:left-0 lg:flex">
-      <div><a href="dashboard.html" class="flex items-center gap-3 border-b border-slate-800 pb-6 text-white"><span
+      <div><button type="button" data-acadai-theme-toggle class="flex items-center gap-3 border-b border-slate-800 pb-6 text-white"><span
             class="grid h-10 w-10 place-items-center rounded-xl bg-indigo-600 text-lg"><i
-              class="fa-solid fa-graduation-cap"></i></span><span class="text-lg font-bold">AcadAI Advisor</span></a>
+              class="fa-solid fa-graduation-cap"></i></span><span class="text-lg font-bold">AcadAI Advisor</span></button>
         <nav class="mt-6 space-y-1">
           <a href="dashboard.html"
             class="nav flex items-center gap-3 rounded-lg px-3.5 py-3 text-sm font-medium hover:bg-slate-800 hover:text-white"><i
@@ -107,7 +107,7 @@
       <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div class="flex min-h-16 items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div>
-            <button id="theme-toggle" class="acadai-theme-toggle" type="button" aria-label="Switch theme"><i class="fa-solid fa-moon" aria-hidden="true"></i><span>Dark mode</span></button>
+            
 <h1 class="text-base font-bold sm:text-lg">Instant AI Quiz</h1>
             <p class="mt-1 text-xs text-slate-500">Practice what you fear. Learn what you miss.</p>
           </div>
@@ -124,6 +124,7 @@
       <div id="mobile-acadai-menu"
         class="fixed inset-x-0 bottom-0 top-16 z-40 hidden overflow-y-auto bg-[#020b3a] text-white lg:hidden">
         <div class="mx-auto w-full max-w-xl px-4 pb-8 pt-4">
+<button type="button" data-acadai-theme-toggle class="acadai-brand mb-4 flex items-center gap-3 font-bold"><span class="grid h-10 w-10 place-items-center rounded-xl bg-indigo-600 text-white"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span><span>AcadAI Advisor</span></button>
           <div class="mb-4 rounded-2xl border border-white/10 bg-white/5 p-4 shadow-lg">
             <div class="flex items-center gap-4">
               <button id="mobile-menu-profile-button" type="button"
@@ -261,7 +262,7 @@
               class="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700"><i
                 class="fa-solid fa-wand-magic-sparkles"></i>AI-powered practice</span>
             <h2 class="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">Test the topic you struggle right now.</h2>
-            <p class="mt-3 text-sm leading-6 text-slate-600 sm:text-base">Tell AcadAI the subject and topic you want to practice. It will create exactly 5 questions, including relevant related concepts and applications, and show your result immediately.</p>
+            <p class="mt-3 text-sm leading-6 text-slate-600 sm:text-base">AcadAi will create 5 questions everytime, including relevant related concepts and applications, and show your result immediately.</p>
           </div>
         </section>
         <section class="rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:p-6">
@@ -271,10 +272,7 @@
             <div>
               <h3 class="font-bold text-amber-950">AcadAi Declaration</h3>
               <p class="mt-2 text-sm leading-6 text-amber-900">This quiz is designed to help you identify and improve
-                your own weak areas. Please answer every question yourself without using ChatGPT, Gemini, search
-                engines, or any other AI/tool for assistance.</p>
-              <p class="mt-2 text-sm font-semibold leading-6 text-amber-900">Your score is not stored in the database.
-                It is only for immediate self-assessment and learning.</p><label
+                your own weak areas.</p><label
                 class="mt-4 flex cursor-pointer items-start gap-3 text-sm text-amber-950"><input id="declaration"
                   type="checkbox"
                   required
@@ -336,7 +334,7 @@
         <section id="result-section" class="hidden space-y-5">
           <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
             <div class="flex flex-col items-center text-center">
-              <div id="score-ring" class="score-ring grid h-36 w-36 place-items-center rounded-full">
+              <div id="score-ring" data-risk="unknown" class="score-ring grid h-36 w-36 place-items-center rounded-full">
                 <div class="grid h-28 w-28 place-items-center rounded-full bg-white">
                   <div>
                     <p id="score-number" class="text-3xl font-black">0/5</p>
@@ -344,7 +342,7 @@
                   </div>
                 </div>
               </div>
-              <h2 id="result-title" class="mt-6 text-2xl font-bold">Quiz Complete</h2>
+              <h2 id="result-title" class="acadai-risk-text mt-6 text-2xl font-bold">Quiz Complete</h2>
               <p id="result-message" class="mt-2 max-w-xl text-sm leading-6 text-slate-600"></p>
               <div class="mt-5 flex flex-wrap justify-center gap-3"><button onclick="showQuizAgain()" type="button"
                   class="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-700"><i
@@ -403,6 +401,9 @@
         currentResult = data;
         $("score-number").textContent = `${data.score}/${data.total}`;
         $("score-ring").style.setProperty("--score", `${data.percentage}%`);
+        const resultRisk = data.score === data.total ? "none" : data.percentage >= 60 ? "low" : "high";
+        $("score-ring").dataset.risk = resultRisk;
+        $("result-title").dataset.risk = resultRisk;
         let title = data.score === 5 ? "Excellent work! 🔥" : data.score >= 4 ? "Good job! 💪" : data.score >= 3 ? "You are getting there. 📚" : "This topic needs more practice. 🎯";
         let msg = data.score === 5 ? "You have a strong understanding of this topic. Keep practicing without relying on AI." : data.score >= 4 ? "You understand most of the topic. Review the questions you missed and strengthen those areas." : data.score >= 3 ? "There are some gaps in your understanding. Review your notes and try the quiz again." : "Do not be discouraged. Study the fundamentals, solve problems yourself, and retake the quiz.";
         $("result-title").textContent = title; $("result-message").textContent = msg; renderReview(); showSection("result-section");
