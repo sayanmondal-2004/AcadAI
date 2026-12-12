@@ -31,6 +31,7 @@ class ChatRequest(BaseModel):
     message: str
     session_id: UUID | None = None
     use_document: bool = False
+    attachment_id: str | None = None
 
 
 def get_student_context(student_id: str):
@@ -275,7 +276,11 @@ def clear_history(student_id: str, sid: str = Depends(require_owner)):
 def document_status(student_id: str, session_id: UUID, sid: str = Depends(require_owner)):
     with memory.transaction() as cur:
         memory.owned(cur,sid,session_id)
-    return {'document':documents.metadata(documents.get(sid,session_id))}
+        doc = documents.metadata(documents.get(sid,session_id))
+        if doc:
+            cur.execute("SELECT id FROM chat_messages WHERE session_id = ? AND attachment->>'id' = ?", (session_id,doc['id']))
+            doc['sent'] = bool(cur.fetchone())
+    return {'document':doc}
 
 @router.post('/{student_id}/chat/sessions/{session_id}/document')
 def upload_document(student_id: str, session_id: UUID, file: UploadFile = File(...), sid: str = Depends(require_owner)):
@@ -315,13 +320,16 @@ def chat_with_advisor(student_id: str, request: ChatRequest, sid: str = Depends(
         doc = documents.get(sid,session) if request.use_document else None
         if request.use_document and not doc:
             raise HTTPException(409,'PDF expired or unavailable. Attach it again.')
+        if doc and request.attachment_id and request.attachment_id != doc['id']:
+            raise HTTPException(409,'PDF changed. Reopen the conversation or attach it again.')
         def answer(question, academic, history=None, summary=''):
             if doc:
                 return generate_ai_response(question, {}, history=history, summary='', document=doc)
             return generate_ai_response(question, academic, history=history, summary=summary)
-        response = memory.respond(sid,session,message,context,answer)
+        result = memory.respond(sid,session,message,context,answer,attachment=documents.metadata(doc))
+        response, attachment = result if doc else (result,None)
     except HTTPException: raise
     except Exception as exc:
         logging.getLogger(__name__).warning('Chat generation failed: %s',type(exc).__name__)
         raise HTTPException(502,'AI service unavailable. Please try again.') from None
-    return {'student_id':sid,'session_id':session,'message':message,'response':response}
+    return {'student_id':sid,'session_id':session,'message':message,'response':response,'attachment':attachment}

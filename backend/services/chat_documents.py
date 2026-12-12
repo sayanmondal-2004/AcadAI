@@ -1,3 +1,4 @@
+from uuid import uuid4
 from threading import RLock
 from time import monotonic
 from collections import OrderedDict
@@ -28,7 +29,7 @@ def save(sid, session, name, pages):
             _prune()
             key = (sid,str(session))
             _cache.pop(key,None)
-            _cache[key] = (monotonic()+TTL, {'name':name,'pages':pages})
+            _cache[key] = (monotonic()+TTL, {'id':str(uuid4()),'name':name,'pages':pages})
             while len(_cache)>MAX_DOCUMENTS:
                 _cache.popitem(last=False)
 
@@ -39,4 +40,4 @@ def remove(sid, session=None):
                 del _cache[key]
 
 def metadata(doc):
-    return {'name':doc['name'],'page_count':len(doc['pages'])} if doc else None
+    return {'id':doc['id'],'name':doc['name'],'page_count':len(doc['pages'])} if doc else None

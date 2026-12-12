@@ -1,3 +1,4 @@
+import json
 from contextlib import contextmanager
 from uuid import uuid4
 from fastapi import HTTPException
@@ -40,7 +41,7 @@ def sessions(sid):
 def messages(sid, session, before=None):
     with transaction() as cur:
         owned(cur,sid,session)
-        sql = 'SELECT id,role,content,created_at FROM chat_messages WHERE session_id = ?'
+        sql = 'SELECT id,role,content,created_at,attachment FROM chat_messages WHERE session_id = ?'
         params = [session]
         if before is not None: sql += ' AND id < ?'; params.append(before)
         cur.execute(sql+' ORDER BY id DESC LIMIT 100',params)
@@ -81,7 +82,7 @@ def select_history(rows):
     return selected
 
 
-def respond(sid,session,message,context,answer):
+def respond(sid,session,message,context,answer,attachment=None):
     # Serialize turns per conversation; bounded context, original messages retained.
     with transaction() as cur:
         state = owned(cur,sid,session,True)
@@ -101,8 +102,13 @@ def respond(sid,session,message,context,answer):
         history = select_history(rows)
         logger.warning("Chat memory v2.1.1: retrieved=%d sent=%d user_turns=%d summary=%s", len(rows), len(history), sum(r['role']=='user' for r in history), bool(summary))
         result=answer(message,context,history=history,summary=summary)
+        saved_attachment = None
+        if attachment:
+            cur.execute("SELECT id FROM chat_messages WHERE session_id = ? AND attachment->>'id' = ?", (session, attachment['id']))
+            if not cur.fetchone():
+                saved_attachment = attachment
         for role,content in [('user',message),('assistant',result)]:
-            cur.execute('INSERT INTO chat_messages(session_id,role,content) VALUES (?,?,?)',(session,role,content))
+            cur.execute('INSERT INTO chat_messages(session_id,role,content,attachment) VALUES (?,?,?,CAST(? AS jsonb))',(session,role,content,json.dumps(saved_attachment) if role=='user' and saved_attachment else None))
         title=state['title'] if state['title']!='New chat' else ' '.join(message.split())[:70]
         cur.execute('UPDATE chat_sessions SET title=?,summary=?,summary_through=?,updated_at=NOW() WHERE id=?',(title,summary,through,session))
-        return result
+        return (result, saved_attachment) if attachment else result
