@@ -19,7 +19,6 @@ httpx==0.28.1
 idna==3.19
 networkx==3.6.1
 numpy==2.5.3
-ollama==0.6.2
 pandas==3.0.5
 psycopg==3.3.5
 psycopg-binary==3.3.5

@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <title>AcadAI Advisor — AI Chatbot</title>
 
@@ -90,10 +90,32 @@ html.dark-chat body .chat-toolbar #delete-chat, html.dark-chat body .chat-toolba
 html body .chat-toolbar #delete-chat:not(:disabled):hover, html body .chat-toolbar #clear-chat:not(:disabled):hover { background:rgba(220,38,38,.10); border-color:rgba(220,38,38,.35); }
 .chat-toolbar button { min-height:34px; white-space:nowrap; }
 </style>
+<style id="acadai-chat-mobile-fix">
+/* Chat-only mobile viewport and keyboard handling. */
+@media (max-width:1023px) {
+  html:has(body.acadai-chat-page) {overflow:hidden;overscroll-behavior:none;}
+  body.acadai-chat-page {position:fixed;inset:0;top:var(--chat-viewport-top,0px);bottom:auto;width:100%;height:100vh;height:100dvh;height:var(--chat-viewport-height,100dvh);min-height:0!important;margin:0;overflow:hidden;}
+  body.acadai-chat-page > div:first-child {height:100%;min-height:0!important;}
+  body.acadai-chat-page > div:first-child > div {height:100%;min-height:0;position:relative;}
+  body.acadai-chat-page header {flex:none;padding-top:env(safe-area-inset-top,0px);}
+  body.acadai-chat-page header > div {padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));}
+  body.acadai-chat-page main {flex:1 1 0%;min-height:0;}
+  body.acadai-chat-page .chat-toolbar {flex:none;}
+  body.acadai-chat-page .chat-stage {flex:1 1 0%;min-height:0;overflow:hidden;}
+  body.acadai-chat-page #chat-messages {flex:1 1 0%;min-height:0;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));}
+  body.acadai-chat-page .composer-area {flex:none;margin:0 auto;padding:6px max(12px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));}
+  body.acadai-chat-page.chat-keyboard-open .composer-area {padding-bottom:6px;}
+  body.acadai-chat-page .composer textarea {font-size:16px;max-height:min(150px,25vh);}
+  body.acadai-chat-page .disclaimer {font-size:10px;line-height:1.35;margin:5px 0 0;}
+  body.acadai-chat-page.chat-keyboard-open .disclaimer {display:none;}
+  body.acadai-chat-page #chat-status:empty {display:none;}
+  html body.acadai-chat-page #mobile-acadai-menu {position:absolute;top:var(--chat-header-height,80px);bottom:0;max-height:none;padding-bottom:env(safe-area-inset-bottom,0px);}
+}
+</style>
 </head>
 
 
-<body class="min-h-screen bg-slate-50 font-sans text-slate-900">
+<body class="acadai-chat-page min-h-screen bg-slate-50 font-sans text-slate-900">
 
     <div class="min-h-screen lg:flex">
 
@@ -512,7 +534,7 @@ html body .chat-toolbar #delete-chat:not(:disabled):hover, html body .chat-toolb
             wrapper.className=sender==='user'?'chat-user':'chat-assistant';
             if(sender==='user'){const bubble=document.createElement('div');if(attachment){const card=document.createElement('div');card.className='sent-pdf';const icon=document.createElement('i');icon.className='fa-solid fa-file-pdf';icon.setAttribute('aria-hidden','true');const label=document.createElement('span');label.textContent=`${attachment.name} · PDF · ${attachment.page_count} pages`;card.append(icon,label);bubble.append(card);}bubble.append(document.createTextNode(message));wrapper.append(bubble);}
             else {wrapper.innerHTML='<div class="assistant-icon"><i class="fa-solid fa-graduation-cap"></i></div><div class="assistant-body"><div class="chat-markdown"></div></div>';const body=wrapper.querySelector('.assistant-body');body.firstElementChild.innerHTML=renderAssistantMarkdown(message);if(message!=='Thinking...'){const copy=(text,label)=>{const button=document.createElement('button');button.type='button';button.className='copy-action';button.textContent=label;button.onclick=async()=>{try{await navigator.clipboard.writeText(text);button.textContent='Copied';}catch{button.textContent='Copy unavailable';}};return button;};body.querySelectorAll('pre').forEach(pre=>pre.before(copy(pre.textContent,'Copy code')));body.append(copy(message,'Copy response'));}}
-            container.append(wrapper);container.scrollTop=container.scrollHeight;return wrapper;
+            container.append(wrapper);scrollChatToBottom();return wrapper;
         }
 
         /*
@@ -795,7 +817,7 @@ html body .chat-toolbar #delete-chat:not(:disabled):hover, html body .chat-toolb
         document.getElementById('sidebar-toggle').onclick=()=>document.documentElement.classList.toggle('sidebar-collapsed');
 
         const composerInput=document.getElementById('chat-input');
-        function resizeComposer(){composerInput.style.height='auto';composerInput.style.height=Math.min(composerInput.scrollHeight,150)+'px';}
+        function resizeComposer(){composerInput.style.height='auto';const limit=parseFloat(getComputedStyle(composerInput).maxHeight)||150;composerInput.style.height=Math.min(composerInput.scrollHeight,limit)+'px';}
         composerInput.addEventListener('input',resizeComposer);
         composerInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendMessage(e);}});
 
@@ -845,7 +867,7 @@ html body .chat-toolbar #delete-chat:not(:disabled):hover, html body .chat-toolb
             chatBox.innerHTML=rows.length?'':welcome;
             for(const row of rows) addMessage(row.content,row.role==='user'?'user':'ai',row.attachment);
             historySelect.value=id||''; renderHistory();
-            chatBox.scrollTop=chatBox.scrollHeight;
+            scrollChatToBottom();
         }
         async function action(fn) {
             if(busy)return;
@@ -864,6 +886,7 @@ html body .chat-toolbar #delete-chat:not(:disabled):hover, html body .chat-toolb
             const question=input.value.trim();
             if(!question)return;
             if(question.length>4000){status.textContent='Maximum 4000 characters.';return;}
+            if (window.matchMedia("(max-width:1023px)").matches) input.blur();
             await action(async()=>{
                 if(!activeSession){const row=await chatApi('/sessions','POST');activeSession=row.id;await refreshSessions();}
                 const user=addMessage(question,'user',pendingPDF?attachedPDF:null); input.value='';resizeComposer();
@@ -876,6 +899,52 @@ html body .chat-toolbar #delete-chat:not(:disabled):hover, html body .chat-toolb
                 await refreshSessions();
             });
         }
+
+        let chatScrollFrame = 0;
+        function scrollChatToBottom() {
+            const box = document.getElementById('chat-messages');
+            box.scrollTop = box.scrollHeight;
+            cancelAnimationFrame(chatScrollFrame);
+            chatScrollFrame = requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+        }
+        function initChatViewport() {
+            const root = document.documentElement;
+            const mobile = matchMedia('(max-width:1023px)');
+            const viewport = window.visualViewport;
+            const header = document.querySelector('header');
+            let frame = 0;
+            let previousHeight = 0;
+            function update() {
+                if (!mobile.matches) {
+                    root.style.removeProperty('--chat-viewport-height');
+                    root.style.removeProperty('--chat-viewport-top');
+                    document.body.classList.remove('chat-keyboard-open');
+                    previousHeight = 0;
+                    return;
+                }
+                const box = document.getElementById('chat-messages');
+                const pinned = box.scrollHeight - box.scrollTop - box.clientHeight < 100;
+                const usable = viewport && Math.abs(viewport.scale - 1) < .02;
+                const height = usable ? viewport.height : window.innerHeight;
+                const top = usable ? Math.max(0,viewport.offsetTop) : 0;
+                root.style.setProperty('--chat-viewport-height', `${height}px`);
+                root.style.setProperty('--chat-viewport-top', `${top}px`);
+                root.style.setProperty('--chat-header-height', `${header.offsetHeight}px`);
+                document.body.classList.toggle('chat-keyboard-open', !!usable && window.innerHeight - height > 120);
+                if (pinned && previousHeight !== height) scrollChatToBottom();
+                previousHeight = height;
+            }
+            function schedule() { cancelAnimationFrame(frame); frame=requestAnimationFrame(update); }
+            window.addEventListener('resize',schedule);
+            window.addEventListener('orientationchange',schedule);
+            window.addEventListener('pageshow',schedule);
+            viewport?.addEventListener('resize',schedule);
+            viewport?.addEventListener('scroll',schedule);
+            if (window.ResizeObserver) new ResizeObserver(schedule).observe(header);
+            update();
+        }
+        initChatViewport();
+
         action(async()=>{const rows=await refreshSessions();if(rows.length)await openSession(rows[0].id);});
 
         /*
