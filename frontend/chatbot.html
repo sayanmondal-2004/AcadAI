@@ -59,7 +59,9 @@
   .chat-markdown th { background: #e2e8f0; font-weight: 700; }
 </style>
 
-</head>
+<style>
+:root{--page:#fff;--side:#f7f7f8;--ink:#202123;--muted:#737373;--line:#e5e5e5;--hover:#ededed;--bubble:#f1f1f1;--accent:#4f46e5}html.dark-chat{--page:#212121;--side:#171717;--ink:#ececec;--muted:#aaa;--line:#404040;--hover:#303030;--bubble:#303030;--accent:#a5b4fc}*{box-sizing:border-box}body{background:var(--page)!important;color:var(--ink)!important;font-family:Inter,system-ui,sans-serif;height:100dvh;overflow:hidden}body>div:first-child{height:100dvh;min-height:0!important}body>div:first-child>div{height:100%;min-height:0}aside{background:var(--side)!important;color:var(--ink)!important;border-right:1px solid var(--line);overflow-y:auto;justify-content:flex-start!important;gap:16px}aside a,aside p,aside button{color:var(--ink)!important}aside a:hover,aside button:hover{background:var(--hover)!important}aside a.bg-indigo-600{background:var(--hover)!important}aside nav{margin-top:12px!important}aside nav a{padding-top:7px!important;padding-bottom:7px!important}aside>div:last-child{margin-top:auto;border-color:var(--line)}.history-panel{min-height:120px;flex:1;display:flex;flex-direction:column;gap:8px}.history-heading{font-size:12px;color:var(--muted);font-weight:600}#history-search{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--page);padding:8px;font-size:13px}#history-list{display:grid;gap:3px;overflow:auto;max-height:35vh}.history-item{text-align:left;padding:9px;border-radius:8px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-item.active{background:var(--hover);font-weight:600}header{background:var(--page)!important;border-color:var(--line)!important}header p{color:var(--muted)!important}#sidebar-toggle,#theme-toggle{padding:10px;border-radius:8px}#sidebar-toggle{display:none}main{max-width:none!important;padding:0!important;min-height:0;overflow:hidden}.chat-toolbar{display:flex;gap:6px;align-items:center;padding:8px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap;font-size:13px}.chat-toolbar button,.chat-toolbar select{padding:7px 10px;border-radius:8px;background:var(--side);color:var(--ink);border:1px solid var(--line)}#chat-history{max-width:220px;min-width:100px;flex:1}.chat-stage{display:flex;flex:1;min-height:0;flex-direction:column}#chat-messages{flex:1;overflow-y:auto;min-height:0;padding:24px max(20px,calc((100% - 780px)/2));scrollbar-width:thin}.welcome-screen{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;text-align:center}.welcome-screen h2{font-size:clamp(23px,4vw,32px);font-weight:600;letter-spacing:-.04em}.welcome-screen p{color:var(--muted);font-size:14px}.welcome-mark{font-size:30px;color:var(--accent)}.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;width:min(100%,480px)}.suggestions button{border:1px solid var(--line);border-radius:14px;padding:15px;text-align:left;font-size:13px}.suggestions i{color:var(--accent);margin-right:7px}.suggestions button:hover{background:var(--hover)}.chat-user{display:flex;justify-content:flex-end;margin:24px 0}.chat-user>div{background:var(--bubble);padding:12px 18px;border-radius:22px;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}.chat-assistant{display:flex;gap:12px;margin:24px 0}.assistant-icon{flex:none;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--accent)}.assistant-body{min-width:0;flex:1}.chat-markdown{font-size:15px;line-height:1.75}.chat-markdown h1,.chat-markdown h2,.chat-markdown h3,.chat-markdown strong{color:var(--ink)}.chat-markdown code{background:var(--bubble)}.chat-markdown pre code{background:transparent}.chat-markdown th{background:var(--side)}.chat-markdown a{color:var(--accent)}.copy-action{font-size:12px;color:var(--muted);padding:6px 8px;border-radius:6px;margin-top:6px}.copy-action:hover{background:var(--hover)}.composer-area{padding:8px 20px 12px;width:100%;max-width:820px;margin:auto}.composer{display:flex;align-items:flex-end;gap:12px;border:1px solid var(--line);border-radius:26px;padding:12px 14px;background:var(--page);box-shadow:0 3px 14px #0000000a}.composer textarea{flex:1;min-width:0;resize:none;max-height:150px;outline:none;background:transparent;padding:7px;font-size:16px}.composer button{background:var(--ink);color:var(--page);width:36px;height:36px;border-radius:50%;flex:none}.disclaimer,#chat-status{text-align:center;color:var(--muted);font-size:11px;margin:7px 0}button:disabled{opacity:.45;cursor:not-allowed}@media(min-width:1024px){#sidebar-toggle{display:inline-block}.sidebar-collapsed aside{display:none!important}.sidebar-collapsed body>div:first-child>div{margin-left:0!important}}@media(max-width:1023px){#chat-messages{padding:16px}.chat-toolbar{padding:6px 10px}.composer-area{padding:6px 12px}.chat-toolbar button{padding:6px}.chat-assistant{gap:8px}.suggestions button{padding:10px}}
+</style></head>
 
 
 <body class="min-h-screen bg-slate-50 font-sans text-slate-900">
@@ -154,6 +156,7 @@
             </div>
 
 
+            <div class="history-panel"><div class="history-heading">Your chats</div><input id="history-search" placeholder="Search chats" aria-label="Search chats"><div id="history-list"></div></div>
             <!-- USER -->
             <div class="border-t border-slate-800 pt-4">
 
@@ -214,11 +217,11 @@
                     <div>
 
                         <h1 class="text-base font-bold sm:text-lg">
-                            AI Academic Advisor
+                            AcadAI
                         </h1>
 
                         <p class="mt-1 text-xs text-slate-500">
-                            Ask questions about your academic performance
+                            Your academic AI assistant
                         </p>
 
                     </div>
@@ -233,7 +236,7 @@
                     </a> -->
 
                 
-            <button id="mobile-menu-button" type="button" aria-label="Open menu" title="Menu"
+            <button id="sidebar-toggle" type="button" aria-label="Toggle sidebar" title="Toggle sidebar"><i class="fa-solid fa-bars"></i></button><button id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode"><i class="fa-solid fa-moon"></i></button><button id="mobile-menu-button" type="button" aria-label="Open menu" title="Menu"
               class="lg:hidden grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50">
               <i class="fa-solid fa-bars text-lg"></i>
             </button>
@@ -363,209 +366,24 @@
             flex-1 flex-col p-4 sm:p-6 lg:p-8">
 
 
-                <!-- TITLE -->
-
-                <section class="mb-6">
-
-                    <div class="flex items-center gap-3">
-
-                        <span class="grid h-12 w-12 place-items-center
-                        rounded-xl bg-indigo-100
-                        text-xl text-indigo-600">
-                            <i class="fa-solid fa-robot"></i>
-                        </span>
-
-                        <div>
-
-                            <h2 class="text-2xl font-bold">
-                                Ask AI Advisor
-                            </h2>
-
-                            <p class="text-sm text-slate-500">
-                                Get guidance based on your academic data.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                </section>
-
-
-                <section class="mb-4 rounded-2xl border bg-white p-4">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button id="new-chat" class="rounded-lg bg-indigo-600 px-3 py-2 text-white text-sm">+ New chat</button>
-                        <select id="chat-history" aria-label="Conversation history" class="min-w-0 flex-1 rounded-lg border p-2 text-sm"></select>
-                        <button id="rename-chat" class="rounded-lg border p-2 text-sm">Rename</button>
-                        <button id="delete-chat" class="rounded-lg border p-2 text-sm">Delete</button>
-                        <button id="clear-chat" class="rounded-lg border p-2 text-sm text-red-700">Clear all</button>
-                        <button id="older-chat" class="rounded-lg border p-2 text-sm">Older messages</button>
-                    </div>
-                    <p id="chat-status" role="status" class="mt-2 text-xs text-slate-500">History is saved to your account. Relevant conversation and academic context may be sent to your configured AI provider.</p>
-                </section>
-                <!-- CHAT -->
-
-                <section class="flex min-h-[600px]
-                flex-1 flex-col overflow-hidden
-                rounded-2xl border border-slate-200
-                bg-white shadow-sm">
-
-
-                    <!-- CHAT HEADER -->
-
-                    <div class="flex items-center gap-3
-                    border-b border-slate-200
-                    p-4">
-
-                        <div class="grid h-10 w-10 place-items-center
-                        rounded-full bg-indigo-600
-                        text-white">
-                            <i class="fa-solid fa-robot"></i>
-                        </div>
-
-                        <div>
-
-                            <p class="font-semibold">
-                                AcadAI
-                            </p>
-
-                            <p class="text-xs text-emerald-600">
-                                <i class="fa-solid fa-circle text-[7px]"></i>
-                                Academic advisor online
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- MESSAGES -->
-
-                    <div id="chat-messages" class="flex-1 space-y-4
-                    overflow-y-auto p-5">
-
-                        <!-- INITIAL MESSAGE -->
-
-                        <div class="flex gap-3">
-
-                            <div class="grid h-9 w-9 shrink-0
-                            place-items-center
-                            rounded-full bg-indigo-100
-                            text-indigo-600">
-                                <i class="fa-solid fa-robot"></i>
-                            </div>
-
-                            <div class="max-w-xl rounded-2xl
-                            rounded-tl-none
-                            bg-slate-100 px-4 py-3">
-
-                                <p class="text-sm leading-6">
-                                    Hello! I'm your AI Academic Advisor.
-                                    I can help you understand your CGPA,
-                                    attendance, weak subjects, study plan,
-                                    recommendations, and eligible courses.
-                                </p>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- QUICK QUESTIONS -->
-
-                        <div class="ml-12">
-
-                            <p class="mb-2 text-xs font-semibold
-                            text-slate-500">
-                                Quick questions
-                            </p>
-
-                            <div class="flex flex-wrap gap-2">
-
-                                <button onclick="askQuestion('Which subjects should I focus on?')" class="rounded-full border
-                                border-indigo-200
-                                bg-indigo-50 px-3 py-2
-                                text-xs font-medium
-                                text-indigo-700
-                                hover:bg-indigo-100">
-                                    Weak subjects
-                                </button>
-
-
-                                <button onclick="askQuestion('How can I improve my CGPA?')" class="rounded-full border
-                                border-indigo-200
-                                bg-indigo-50 px-3 py-2
-                                text-xs font-medium
-                                text-indigo-700
-                                hover:bg-indigo-100">
-                                    Improve CGPA
-                                </button>
-
-
-                                <button onclick="askQuestion('How is my attendance?')" class="rounded-full border
-                                border-indigo-200
-                                bg-indigo-50 px-3 py-2
-                                text-xs font-medium
-                                text-indigo-700
-                                hover:bg-indigo-100">
-                                    Attendance
-                                </button>
-
-
-                                <button onclick="askQuestion('Which courses am I eligible for?')" class="rounded-full border
-                                border-indigo-200
-                                bg-indigo-50 px-3 py-2
-                                text-xs font-medium
-                                text-indigo-700
-                                hover:bg-indigo-100">
-                                    Eligible courses
-                                </button>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- INPUT -->
-
-                    <div class="border-t border-slate-200
-                    bg-slate-50 p-4">
-
-                        <form onsubmit="sendMessage(event)" class="flex gap-3">
-
-                            <input id="chat-input" type="text" autocomplete="off"
-                                placeholder="Ask anything — academics, coding, career, reading, or self-improvement..." class="min-w-0 flex-1 rounded-xl
-                            border border-slate-300
-                            bg-white px-4 py-3
-                            text-sm outline-none
-                            focus:border-indigo-500
-                            focus:ring-2
-                            focus:ring-indigo-100">
-
-
-                            <button type="submit" class="rounded-xl bg-indigo-600
-                            px-5 py-3
-                            text-sm font-semibold
-                            text-white
-                            hover:bg-indigo-700">
-                                <i class="fa-solid fa-paper-plane"></i>
-                            </button>
-
-                        </form>
-
-
-                        <p class="mt-2 text-center
-                        text-[11px] text-slate-400">
-                            AcadAI uses your academic records to provide
-                            personalized guidance.
-                        </p>
-
-                    </div>
-
-                </section>
-
+<section class="chat-toolbar">
+<button id="new-chat" title="New chat"><i class="fa-solid fa-pen-to-square"></i> New chat</button>
+<select id="chat-history" aria-label="Conversation history"></select>
+<button id="rename-chat" title="Rename conversation"><i class="fa-solid fa-pen"></i></button>
+<button id="delete-chat" title="Delete conversation"><i class="fa-solid fa-trash"></i></button>
+<button id="clear-chat" title="Clear all history">Clear all</button>
+<button id="older-chat">Older messages</button>
+</section>
+<section class="chat-stage">
+<div id="chat-messages" aria-live="polite">
+<div class="welcome-screen"><div class="welcome-mark"><i class="fa-solid fa-graduation-cap"></i></div><h2>What can I help you with?</h2><p>Your personal academic and learning assistant.</p><div class="suggestions">
+<button onclick="askQuestion('How can I improve my CGPA?')"><i class="fa-solid fa-chart-line"></i> Improve my CGPA</button>
+<button onclick="askQuestion('Which subjects should I focus on?')"><i class="fa-solid fa-book"></i> Find weak subjects</button>
+<button onclick="askQuestion('How is my attendance?')"><i class="fa-solid fa-calendar-check"></i> Review attendance</button>
+<button onclick="askQuestion('Help me learn Python')"><i class="fa-solid fa-code"></i> Learn Python</button>
+</div></div></div>
+<div class="composer-area"><p id="chat-status" role="status"></p><form onsubmit="sendMessage(event)" class="composer"><textarea id="chat-input" rows="1" maxlength="4000" placeholder="Message AcadAI" aria-label="Message AcadAI"></textarea><button type="submit" aria-label="Send message"><i class="fa-solid fa-arrow-up"></i></button></form><p class="disclaimer">AcadAI can make mistakes. Verify important information. Chat history and relevant academic context may be sent to your AI provider.</p></div>
+</section>
             </main>
 
         </div>
@@ -654,91 +472,15 @@
          * ADD MESSAGE
          */
 
-        function addMessage(
-            message,
-            sender
-        ) {
-
-            const container =
-                document.getElementById(
-                    "chat-messages"
-                );
-
-
-            const wrapper =
-                document.createElement("div");
-
-
-            if (sender === "user") {
-
-                wrapper.className =
-                    "flex justify-end";
-
-
-                wrapper.innerHTML = `
-
-            <div
-                class="max-w-xl rounded-2xl
-                rounded-tr-none
-                bg-indigo-600 px-4 py-3
-                text-white"
-            >
-
-                <p
-                    class="text-sm leading-6"
-                >
-                    ${escapeHTML(message)}
-                </p>
-
-            </div>
-
-        `;
-
-            }
-
-            else {
-
-                wrapper.className =
-                    "flex gap-3";
-
-
-                wrapper.innerHTML = `
-
-            <div
-                class="grid h-9 w-9 shrink-0
-                place-items-center
-                rounded-full bg-indigo-100
-                text-indigo-600"
-            >
-
-                <i class="fa-solid fa-robot"></i>
-
-            </div>
-
-
-            <div
-                class="min-w-0 max-w-3xl rounded-2xl
-                rounded-tl-none
-                bg-slate-100 px-4 py-3"
-            >
-
-                <div class="chat-markdown">
-                    ${renderAssistantMarkdown(message)}
-                </div>
-
-            </div>
-
-        `;
-
-            }
-
-
-            container.appendChild(wrapper);
-            container.scrollTop = container.scrollHeight;
-            return wrapper;
-
+        function addMessage(message,sender) {
+            const container=document.getElementById('chat-messages');
+            container.querySelector('.welcome-screen')?.remove();
+            const wrapper=document.createElement('div');
+            wrapper.className=sender==='user'?'chat-user':'chat-assistant';
+            if(sender==='user'){const bubble=document.createElement('div');bubble.textContent=message;wrapper.append(bubble);}
+            else {wrapper.innerHTML='<div class="assistant-icon"><i class="fa-solid fa-graduation-cap"></i></div><div class="assistant-body"><div class="chat-markdown"></div></div>';const body=wrapper.querySelector('.assistant-body');body.firstElementChild.innerHTML=renderAssistantMarkdown(message);if(message!=='Thinking...'){const copy=(text,label)=>{const button=document.createElement('button');button.type='button';button.className='copy-action';button.textContent=label;button.onclick=async()=>{try{await navigator.clipboard.writeText(text);button.textContent='Copied';}catch{button.textContent='Copy unavailable';}};return button;};body.querySelectorAll('pre').forEach(pre=>pre.before(copy(pre.textContent,'Copy code')));body.append(copy(message,'Copy response'));}}
+            container.append(wrapper);container.scrollTop=container.scrollHeight;return wrapper;
         }
-
 
         /*
          * SIMPLE ACADEMIC RESPONSE ENGINE
@@ -1014,14 +756,26 @@
          * SEND MESSAGE
          */
 
-        let activeSession = null, busy = false, oldest = null;
+        let activeSession = null, busy = false, oldest = null, sessionRows=[];
+        function renderHistory(){const list=document.getElementById('history-list');const q=document.getElementById('history-search').value.toLowerCase();list.replaceChildren();for(const row of sessionRows.filter(r=>String(r.title).toLowerCase().includes(q))){const b=document.createElement('button');b.type='button';b.className='history-item'+(String(row.id)===String(activeSession)?' active':'');b.textContent=row.title;b.title=row.title;b.disabled=busy;b.onclick=()=>action(()=>openSession(row.id));list.append(b);}}
+        document.getElementById('history-search').oninput=renderHistory;
+        document.getElementById('sidebar-toggle').onclick=()=>document.documentElement.classList.toggle('sidebar-collapsed');
+        const theme=document.getElementById('theme-toggle');
+        function applyTheme(dark){document.documentElement.classList.toggle('dark-chat',dark);theme.innerHTML=dark?'<i class="fa-solid fa-sun"></i>':'<i class="fa-solid fa-moon"></i>';}
+        applyTheme(localStorage.getItem('acadai_chat_theme')==='dark');
+        theme.onclick=()=>{const dark=!document.documentElement.classList.contains('dark-chat');applyTheme(dark);localStorage.setItem('acadai_chat_theme',dark?'dark':'light');};
+        const composerInput=document.getElementById('chat-input');
+        function resizeComposer(){composerInput.style.height='auto';composerInput.style.height=Math.min(composerInput.scrollHeight,150)+'px';}
+        composerInput.addEventListener('input',resizeComposer);
+        composerInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendMessage(e);}});
+
         const historySelect = document.getElementById('chat-history');
         const chatBox = document.getElementById('chat-messages');
         const welcome = chatBox.innerHTML;
         const status = document.getElementById('chat-status');
         const base = `${API_URL}/students/${encodeURIComponent(STUDENT_ID)}/chat`;
         function setBusy(value) {
-            busy=value;
+            busy=value; renderHistory();
             document.querySelectorAll('#new-chat,#rename-chat,#delete-chat,#clear-chat,#older-chat,#chat-history,#chat-input,form button[type=submit]').forEach(el=>el.disabled=value);
         }
         async function chatApi(path='', method='GET', body) {
@@ -1036,6 +790,7 @@
             historySelect.replaceChildren(new Option('Select conversation',''));
             for(const row of rows) historySelect.add(new Option(row.title,row.id));
             historySelect.value=activeSession||'';
+            sessionRows=rows; renderHistory();
             return rows;
         }
         async function openSession(id) {
@@ -1043,7 +798,7 @@
             activeSession=id||null; oldest=rows[0]?.id??null;
             chatBox.innerHTML=rows.length?'':welcome;
             for(const row of rows) addMessage(row.content,row.role==='user'?'user':'ai');
-            historySelect.value=id||'';
+            historySelect.value=id||''; renderHistory();
             chatBox.scrollTop=chatBox.scrollHeight;
         }
         async function action(fn) {
@@ -1066,13 +821,13 @@
             if(question.length>4000){status.textContent='Maximum 4000 characters.';return;}
             await action(async()=>{
                 if(!activeSession){const row=await chatApi('/sessions','POST');activeSession=row.id;await refreshSessions();}
-                const user=addMessage(question,'user'); input.value='';
+                const user=addMessage(question,'user'); input.value='';resizeComposer();
                 const thinking=addMessage('Thinking...','ai');
                 try {
                     const data=await chatApi('','POST',{message:question,session_id:activeSession});
                     if (String(data.session_id) !== String(activeSession)) throw new Error('Conversation mismatch. Reload your chat before continuing.');
                     thinking.remove();addMessage(data.response,'ai');
-                } catch(e){thinking.remove();user.remove();input.value=question;throw e;}
+                } catch(e){thinking.remove();user.remove();if(!chatBox.children.length)chatBox.innerHTML=welcome;input.value=question;resizeComposer();throw e;}
                 await refreshSessions();
             });
         }
