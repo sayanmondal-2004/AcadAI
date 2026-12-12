@@ -5,11 +5,8 @@ html[data-theme] body{background:var(--ui-page)!important;color:var(--ui-ink)!im
 html[data-theme] header{background:var(--ui-page)!important;border-color:var(--ui-line)!important}
 html[data-theme] aside,html[data-theme] #mobile-acadai-menu{background:var(--ui-side)!important;color:var(--ui-ink)!important;border-right:1px solid var(--ui-line)}
 html[data-theme] aside a,html[data-theme] aside p,html[data-theme] aside button{color:var(--ui-ink)!important}
-html[data-theme] aside button:not([data-acadai-theme-toggle]):not([onclick*="logout("]):hover{background:var(--ui-hover)!important;color:var(--ui-ink)!important}
-@media(max-width:1023px){
- html[data-theme] aside nav a{padding-top:8px!important;padding-bottom:8px!important}
- html[data-theme] aside nav a.bg-indigo-600,html[data-theme] aside nav a:hover{background:var(--ui-hover)!important;color:var(--ui-ink)!important}
-}
+html[data-theme] aside nav a{padding-top:8px!important;padding-bottom:8px!important}
+html[data-theme] aside nav a.bg-indigo-600,html[data-theme] aside nav a:hover,html[data-theme] aside button:not([data-acadai-theme-toggle]):hover{background:var(--ui-hover)!important;color:var(--ui-ink)!important}
 html[data-theme] aside .bg-indigo-600:not(a){color:white!important}
 html[data-theme] aside [class~="border-slate-800"],html[data-theme] aside [class~="border-slate-700"]{border-color:var(--ui-line)!important}
 html[data-theme] aside #sidebar-student-id{color:var(--ui-muted)!important}
@@ -215,7 +212,7 @@ html[data-theme] .composer textarea{background:transparent!important}
   #attendance-mobile > article .flex.justify-between {flex-wrap:wrap;gap:4px;}
 }
 
-/* Academic profile controls and desktop navigation. */
+/* V4.1: academic profile controls and desktop navigation. */
 html[data-theme] #academic-profile-form section:has(#editing-semester){background:var(--ui-card)!important;border-color:var(--ui-line)!important;}
 html[data-theme] #academic-profile-form label{color:var(--ui-ink)!important;}
 html[data-theme] #academic-profile-form input:not([type=hidden]):not([type=checkbox]):not([type=radio]),html[data-theme] #academic-profile-form select{min-height:44px;padding:10px 14px!important;background:var(--ui-soft)!important;color:var(--ui-ink)!important;border:1px solid var(--ui-line)!important;border-radius:10px!important;font:inherit;box-sizing:border-box;}
@@ -225,11 +222,11 @@ html[data-theme] #academic-profile-form :is(input,select):focus{border-color:var
 html[data-theme] #academic-profile-form :is(#add-subject,#save-button){background:#4f46e5!important;color:#fff!important;}
 html[data-theme] #academic-profile-form :is(#add-subject,#save-button):hover{background:#4338ca!important;}
 @media(min-width:1024px){
- html[data-theme=light]{--ui-nav-active:#e0e7ff;--ui-nav-active-ink:#3730a3;}
- html[data-theme=dark]{--ui-nav-active:#37374b;--ui-nav-active-ink:#e0e7ff;}
- html[data-theme] aside nav{border:none!important;border-radius:0!important;background:transparent!important;overflow:visible!important;display:flex;flex-direction:column;gap:0;}
- html[data-theme] aside nav > a{position:relative;margin:7px 0!important;border:none!important;border-radius:8px!important;min-height:44px;padding:10px!important;gap:8px!important;background:transparent!important;color:var(--ui-ink)!important;}
- html[data-theme] aside nav > a + a::before{content:"";position:absolute;top:-7px;left:0;right:0;height:1px;background:var(--ui-line);pointer-events:none;}
+ html[data-theme=light]{--ui-nav-line:#cbd0d8;--ui-nav-active:#e0e7ff;--ui-nav-active-ink:#3730a3;}
+ html[data-theme=dark]{--ui-nav-line:#494949;--ui-nav-active:#37374b;--ui-nav-active-ink:#e0e7ff;}
+ html[data-theme] aside nav{border:1px solid var(--ui-nav-line);border-radius:12px;background:var(--ui-card);overflow:hidden;}
+ html[data-theme] aside nav > a{margin:0!important;border-radius:0!important;min-height:44px;padding:8px 10px!important;gap:8px!important;background:var(--ui-card)!important;color:var(--ui-ink)!important;}
+ html[data-theme] aside nav > a + a{border-top:1px solid var(--ui-nav-line);}
  html[data-theme] aside nav > a > i:first-child{display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;border-radius:8px;background:var(--ui-soft);}
  html[data-theme] aside nav > a::after{content:none;display:none!important;}
  html[data-theme] aside nav > a:hover{background:var(--ui-hover)!important;}
@@ -262,9 +259,63 @@ html[data-theme=dark]{--ui-logout-line:#494949;}
 html[data-theme] :is(aside,#mobile-acadai-menu) button[onclick*="logout("]:not(:disabled):not([aria-disabled="true"]){color:var(--ui-ink)!important;background:var(--ui-card)!important;border-color:var(--ui-logout-line)!important;opacity:1!important;cursor:pointer;}
 html[data-theme] :is(aside,#mobile-acadai-menu) button[onclick*="logout("]:not(:disabled):not([aria-disabled="true"]) i{color:inherit!important;}
 html[data-theme] :is(aside,#mobile-acadai-menu) button[onclick*="logout("]:not(:disabled):not([aria-disabled="true"]):hover{background:var(--ui-hover)!important;}
-html[data-theme] :is(aside,#mobile-acadai-menu) button[data-acadai-theme-toggle]:not([data-acadai-theme-icon]):not(.acadai-brand),
-html[data-theme] :is(aside,#mobile-acadai-menu) button[data-acadai-theme-toggle]:not([data-acadai-theme-icon]):not(.acadai-brand):is(:hover,:active,:focus){background:transparent!important;opacity:1!important;box-shadow:none!important;color:var(--ui-ink)!important;-webkit-tap-highlight-color:transparent;}
+html[data-theme] :is(aside,#mobile-acadai-menu) button[data-acadai-theme-toggle]:not([data-acadai-theme-icon]),
+html[data-theme] :is(aside,#mobile-acadai-menu) button[data-acadai-theme-toggle]:not([data-acadai-theme-icon]):is(:hover,:active,:focus){background:transparent!important;opacity:1!important;box-shadow:none!important;color:var(--ui-ink)!important;-webkit-tap-highlight-color:transparent;}
 html[data-theme] :is(aside,#mobile-acadai-menu) button[data-acadai-theme-toggle]:focus:not(:focus-visible){outline:none!important;}
-/* Branding is a theme control, not a highlighted navigation item. */
+/* Remove hover highlight from AcadAI Advisor branding only */
 html[data-theme] body aside [data-acadai-theme-toggle].acadai-brand,
-html[data-theme] body aside [data-acadai-theme-toggle].acadai-brand:is(:hover,:active,:focus){background:transparent!important;opacity:1!important;box-shadow:none!important;color:var(--ui-ink)!important;-webkit-tap-highlight-color:transparent;}
+html[data-theme] body aside [data-acadai-theme-toggle].acadai-brand:hover,
+html[data-theme] body aside [data-acadai-theme-toggle].acadai-brand:active,
+html[data-theme] body aside [data-acadai-theme-toggle].acadai-brand:focus {
+    background: transparent !important;
+    opacity: 1 !important;
+    box-shadow: none !important;
+}
+/* V4.9 — Modern desktop sidebar */
+@media (min-width: 1024px) {
+
+    html[data-theme] aside nav {
+        border: none !important;
+        background: transparent !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    html[data-theme] aside nav > a {
+        position: relative;
+        margin: 7px 0 !important;
+        padding: 10px !important;
+        border: none !important;
+        border-radius: 8px !important;
+        background: transparent !important;
+    }
+
+    html[data-theme] aside nav > a + a::before {
+        content: "";
+        position: absolute;
+        top: -7px;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: var(--ui-line);
+        pointer-events: none;
+    }
+
+    html[data-theme] aside nav > a:hover {
+        background: var(--ui-hover) !important;
+    }
+
+    html[data-theme] aside nav > a.bg-indigo-600,
+    html[data-theme] aside nav > a[aria-current="page"] {
+        background: var(--ui-nav-active) !important;
+        color: var(--ui-nav-active-ink) !important;
+    }
+}
+/* Academic profile navigation and profile picture action contrast. */
+html[data-theme=light] :is(a[href="dashboard.html"].text-indigo-400,label[for="profile-picture-input"],#mobile-menu-change-photo){color:#4f46e5!important;}
+html[data-theme=light] :is(a[href="dashboard.html"].text-indigo-400,label[for="profile-picture-input"],#mobile-menu-change-photo):hover{color:#3730a3!important;}
+html[data-theme=dark] :is(a[href="dashboard.html"].text-indigo-400,label[for="profile-picture-input"],#mobile-menu-change-photo){color:#818cf8!important;}
+html[data-theme=dark] :is(a[href="dashboard.html"].text-indigo-400,label[for="profile-picture-input"],#mobile-menu-change-photo):hover{color:#c7d2fe!important;}
