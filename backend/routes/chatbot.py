@@ -16,6 +16,7 @@ from backend.services.academic_analyzer import (
 )
 
 from backend.services.chatbot_service import generate_ai_response
+from backend.services.model_service import AIError
 
 
 router = APIRouter(
@@ -336,6 +337,9 @@ def chat_with_advisor(student_id: str, request: ChatRequest, sid: str = Depends(
         result = memory.respond(sid,session,message,context,answer,attachment=documents.metadata(doc))
         response, attachment = result if doc else (result,None)
     except HTTPException: raise
+    except AIError as exc:
+        logging.getLogger(__name__).warning("Chat AI failure: %s", exc)
+        raise HTTPException(503, "AI service unavailable. Please try again later.") from None
     except Exception as exc:
         logging.getLogger(__name__).warning('Chat generation failed: %s',type(exc).__name__)
         raise HTTPException(502,'AI service unavailable. Please try again.') from None

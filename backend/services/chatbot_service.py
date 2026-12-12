@@ -90,7 +90,7 @@ def generate_ai_response(message: str, student_context: dict | None = None, hist
     response = str(generate_model_response(
         prompt=prompt,
         system_prompt=system,
-        max_tokens=1200, history=history
+        max_tokens=1200, history=history, chatbot=True
     ) or "").strip()
 
     # Retry once if a model emits a classifier label instead of answering.
@@ -102,7 +102,7 @@ Answer the user's actual question in natural language.
         response = str(generate_model_response(
             prompt=retry_prompt,
             system_prompt=system,
-            max_tokens=2000, history=history, attempt=1
+            max_tokens=2000, history=history, attempt=1, chatbot=True
         ) or "").strip()
 
     if not response:
@@ -110,6 +110,6 @@ Answer the user's actual question in natural language.
     if _is_safety_label_only(response):
         raise RuntimeError(
             "The selected AI model returned a safety label instead of an answer. "
-            "Try a different OPENROUTER_MODEL in the deployment environment."
+            "Check the configured chatbot model."
         )
     return response
