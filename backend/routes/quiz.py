@@ -3,6 +3,10 @@ import logging
 
 logger = logging.getLogger(__name__)
 import time
+from threading import RLock
+from backend.database import get_connection
+from backend.services.chat_auth import require_owner
+from fastapi import Depends, Header
 
 from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 from pydantic import BaseModel, Field
@@ -13,10 +17,22 @@ from starlette.concurrency import run_in_threadpool
 
 router = APIRouter(prefix="/quiz", tags=["AI Quiz"])
 
-# Temporary in-memory quiz store only. Nothing is written to PostgreSQL.
+# Questions remain temporary; completed attempt metrics are persisted.
 QUIZ_TTL_SECONDS = 60 * 60
 QUIZ_QUESTION_COUNT = 5
 quiz_store = {}
+quiz_lock = RLock()
+
+def quiz_owner(x_student_id: str = Header(...), authorization: str = Header(default="")):
+    return require_owner(x_student_id, authorization)
+
+def store_quiz(quiz_id, quiz, owner, source):
+    with quiz_lock:
+        _cleanup_expired_quizzes()
+        if len(quiz_store) >= 512:
+            raise HTTPException(503, "Quiz capacity reached. Try again later.")
+        quiz_store[quiz_id] = {"created_at": time.monotonic(), "quiz": quiz, "owner": owner, "source": source}
+
 
 
 class QuizRequest(BaseModel):
@@ -30,7 +46,7 @@ class QuizSubmitRequest(BaseModel):
 
 
 def _cleanup_expired_quizzes():
-    now = time.time()
+    now = time.monotonic()
     expired = [
         quiz_id for quiz_id, item in quiz_store.items()
         if now - item["created_at"] > QUIZ_TTL_SECONDS
@@ -53,26 +69,27 @@ def _public_quiz(quiz: dict) -> dict:
 
 
 @router.post("/generate")
-def create_quiz(request: QuizRequest):
-    """Generate a temporary five-question quiz; do not save it to the database."""
+def create_quiz(request: QuizRequest, owner: str = Depends(quiz_owner)):
+    """Generate a temporary five-question quiz."""
     subject = request.subject.strip()
     topic = request.topic.strip()
     if not subject or not topic:
         raise HTTPException(status_code=400, detail="Subject and topic are required.")
 
     try:
-        _cleanup_expired_quizzes()
         quiz = generate_quiz(subject, topic)
         if len(quiz.get("questions", [])) != QUIZ_QUESTION_COUNT:
             raise ValueError("Quiz generator did not return exactly five questions.")
 
         quiz_id = secrets.token_urlsafe(32)
-        quiz_store[quiz_id] = {"created_at": time.time(), "quiz": quiz}
+        store_quiz(quiz_id, quiz, owner, "topic")
         return {
             "success": True,
             "quiz_id": quiz_id,
             "quiz": _public_quiz(quiz),
         }
+    except HTTPException:
+        raise
     except ValueError as error:
         raise HTTPException(
             status_code=502, detail=f"Unable to create a valid quiz: {error}"
@@ -88,6 +105,7 @@ async def create_document_quiz(
     file: UploadFile = File(...),
     subject: str = Form("", max_length=150),
     topic: str = Form("", max_length=200),
+    owner: str = Depends(quiz_owner),
 ):
     try:
         content = await file.read(MAX_FILE_BYTES + 1)
@@ -97,22 +115,26 @@ async def create_document_quiz(
     finally:
         await file.close()
     try:
-        _cleanup_expired_quizzes()
         quiz = await run_in_threadpool(generate_quiz, subject.strip() or "Study material", topic.strip() or "Document concepts", text)
         quiz_id = secrets.token_urlsafe(32)
-        quiz_store[quiz_id] = {"created_at": time.time(), "quiz": quiz}
+        store_quiz(quiz_id, quiz, owner, "document")
         return {"success": True, "quiz_id": quiz_id, "quiz": _public_quiz(quiz)}
+    except HTTPException:
+        raise
     except Exception as error:
         logger.warning("Document quiz failed: %s", type(error).__name__)
         raise HTTPException(status_code=502, detail="Unable to generate a valid document quiz. Please try again.") from error
 
 
 @router.post("/submit")
-def submit_quiz(request: QuizSubmitRequest):
-    """Grade a temporary quiz in memory; results are not saved to the database."""
+def submit_quiz(request: QuizSubmitRequest, owner: str = Depends(quiz_owner)):
+    with quiz_lock:
+        return _submit(request, owner)
+
+def _submit(request, owner):
     _cleanup_expired_quizzes()
     item = quiz_store.get(request.quiz_id)
-    if not item:
+    if not item or item["owner"] != owner:
         raise HTTPException(
             status_code=404,
             detail="This quiz has expired or is no longer available. Please generate a new quiz.",
@@ -133,8 +155,6 @@ def submit_quiz(request: QuizSubmitRequest):
 
     if any(value not in {"A", "B", "C", "D"} for value in answers.values()):
         raise HTTPException(status_code=400, detail="Answers must be A, B, C or D.")
-    if quiz_store.pop(request.quiz_id, None) is None:
-        raise HTTPException(status_code=404, detail="Quiz already submitted.")
 
     score = 0
     review = []
@@ -154,7 +174,30 @@ def submit_quiz(request: QuizSubmitRequest):
             "is_correct": is_correct,
         })
 
+    duration = max(0, int(time.monotonic() - item["created_at"]))
+    conn = None
+    try:
+        conn = get_connection()
+        cur = conn.cursor()
+        cur.execute("""INSERT INTO quiz_attempts
+            (quiz_id, student_id, subject, topic, source, score, total, duration_seconds)
+            VALUES (?,?,?,?,?,?,?,?) ON CONFLICT (quiz_id) DO NOTHING
+            RETURNING quiz_id""", (request.quiz_id, owner, quiz["subject"], quiz["topic"], item["source"], score, QUIZ_QUESTION_COUNT, duration))
+        if not cur.fetchone():
+            raise HTTPException(409, "Quiz already recorded.")
+        conn.commit()
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Quiz attempt persistence failed")
+        raise HTTPException(503, "Unable to save result. Please retry submission.") from None
+    finally:
+        if conn is not None:
+            conn.close()
+    quiz_store.pop(request.quiz_id, None)
     return {
+        "saved": True,
+        "duration_seconds": duration,
         "success": True,
         "score": score,
         "total": QUIZ_QUESTION_COUNT,
@@ -163,3 +206,17 @@ def submit_quiz(request: QuizSubmitRequest):
         "topic": quiz["topic"],
         "review": review,
     }
+
+
+@router.get("/attempts")
+def attempts(owner: str = Depends(quiz_owner)):
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT COUNT(*) AS attempt_count FROM quiz_attempts WHERE student_id = ?", (owner,))
+        count = cur.fetchone()["attempt_count"]
+        cur.execute("""SELECT subject, topic, source, difficulty, score, total, duration_seconds, completed_at
+            FROM quiz_attempts WHERE student_id = ? ORDER BY completed_at DESC LIMIT 50""", (owner,))
+        return {"attempt_count": count, "attempts": cur.fetchall()}
+    finally:
+        conn.close()

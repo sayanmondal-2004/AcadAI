@@ -100,7 +100,7 @@ Quiz workflow:
 7. Correct answers are displayed
 8. Results are shown immediately
 
-Quiz marks are intentionally **not stored in the database**.
+Completed quiz scores and elapsed time are stored in PostgreSQL for learning personalization.
 
 This keeps the quiz feature as an instant self-assessment tool rather than an academic grading system.
 
@@ -258,7 +258,7 @@ Users
  ├── Email Verifications
  └── Profile Pictures
 ```
-Quiz scores are not persisted in the database.
+Completed quiz attempt metrics are persisted in the quiz_attempts table.
 
 # Privacy & Security
 The project follows several security principles:
@@ -267,7 +267,7 @@ The project follows several security principles:
 - Resend API credentials are configured through environment variables for password recovery.
 - Password reset codes are sent through registered email addresses.
 - Password recovery uses verification codes.
-- Quiz scores are not permanently stored.
+- Quiz attempt metrics are retained until account deletion.
 - Administrative notification endpoints use a dedicated admin key.
 - ```.env``` files are excluded from version control.
 
@@ -313,4 +313,4 @@ See the [LICENSE](LICENSE) file for details.
 
 ## Document-based quizzes
 
-Upload PDF, DOCX or UTF-8 TXT in the quiz page. Limits: 10 MB, 24,000 extracted characters, 100 PDF pages. Scanned PDFs are unsupported. Extracted text may be sent to the configured AI provider; avoid sensitive documents. Files and quiz results are not intentionally persisted. The existing temporary quiz store expires after one hour and is process-local. Before public deployment, add server-side authentication, request size limits and rate limiting.
+Upload PDF, DOCX or UTF-8 TXT in the quiz page. Limits: 10 MB, 24,000 extracted characters, 100 PDF pages. Scanned PDFs are unsupported. Extracted text may be sent to the configured AI provider; avoid sensitive documents. Uploaded quiz files and question text are not intentionally persisted; completed attempt metrics are saved. The existing temporary quiz store expires after one hour and is process-local. Before public deployment, add server-side authentication, request size limits and rate limiting.

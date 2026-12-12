@@ -338,6 +338,15 @@ def initialize_database():
         )""")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_chat_owner ON chat_sessions(student_id, updated_at DESC)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_chat_messages ON chat_messages(session_id,id)")
+        cursor.execute("""CREATE TABLE IF NOT EXISTS quiz_attempts (
+ quiz_id TEXT PRIMARY KEY, student_id TEXT NOT NULL REFERENCES users(student_id) ON DELETE CASCADE,
+ subject TEXT NOT NULL, topic TEXT NOT NULL, source TEXT NOT NULL CHECK(source IN ('topic','document')),
+ difficulty TEXT NOT NULL DEFAULT 'unclassified', score INTEGER NOT NULL, total INTEGER NOT NULL CHECK(total > 0),
+ duration_seconds INTEGER NOT NULL CHECK(duration_seconds >= 0), completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ CHECK(score >= 0 AND score <= total)
+)""")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_quiz_attempts_owner ON quiz_attempts(student_id, completed_at DESC)")
+        cursor.execute("ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS attachment JSONB")
         connection.commit()
 
         print(
