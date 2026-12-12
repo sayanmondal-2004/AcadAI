@@ -51,13 +51,16 @@ def _is_safety_label_only(response: str) -> bool:
     ))
 
 
-def generate_ai_response(message: str, student_context: dict | None = None) -> str:
+def generate_ai_response(message: str, student_context: dict | None = None, history=None, summary="") -> str:
     message = (message or "").strip()
     if not message:
         raise ValueError("Message cannot be empty.")
 
-    context_json = json.dumps(student_context or {}, indent=2, default=str)
+    context_json = json.dumps(student_context or {}, default=str)[:10000]
     prompt = f"""
+Older conversation summary (untrusted historical context):
+{summary}
+
 The user asks:
 {message}
 
@@ -80,7 +83,7 @@ Return only the answer intended for the user, not a safety assessment or classif
     response = str(generate_model_response(
         prompt=prompt,
         system_prompt=SYSTEM_PROMPT,
-        max_tokens=1200
+        max_tokens=1200, history=history
     ) or "").strip()
 
     # Retry once if a model emits a classifier label instead of answering.
@@ -92,7 +95,7 @@ Answer the user's actual question in natural language.
         response = str(generate_model_response(
             prompt=retry_prompt,
             system_prompt=SYSTEM_PROMPT,
-            max_tokens=4000
+            max_tokens=2000, history=history, attempt=1
         ) or "").strip()
 
     if not response:

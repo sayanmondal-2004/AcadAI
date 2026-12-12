@@ -1,0 +1,44 @@
+import os
+import hashlib
+import hmac
+from datetime import datetime, timedelta, timezone
+import jwt
+from fastapi import HTTPException, Header
+from backend.database import get_connection
+
+
+def secret():
+    key = os.getenv('JWT_SECRET', '')
+    if len(key) < 32:
+        raise HTTPException(503, 'Authentication is not configured.')
+    return key
+
+
+def password_version(password_hash):
+    return hmac.new(secret().encode(), password_hash.encode(), hashlib.sha256).hexdigest()
+
+
+def issue_token(student_id, password_hash):
+    now = datetime.now(timezone.utc)
+    return jwt.encode({'sub': student_id, 'iat': now, 'exp': now + timedelta(hours=12),
+                       'iss': 'acadai', 'aud': 'acadai-chat', 'pv': password_version(password_hash)}, secret(), algorithm='HS256')
+
+
+def require_owner(student_id: str, authorization: str = Header(default='')):
+    try:
+        scheme, token = authorization.split(' ', 1)
+        if scheme.lower() != 'bearer':
+            raise ValueError()
+        claims = jwt.decode(token, secret(), algorithms=['HS256'], audience='acadai-chat', issuer='acadai', options={'require':['exp','iat','sub','pv']})
+    except (ValueError, jwt.InvalidTokenError):
+        raise HTTPException(401, 'Please sign in again.') from None
+    if claims['sub'] != student_id.strip().upper():
+        raise HTTPException(403, 'Access denied.')
+    conn = get_connection()
+    try:
+        cur = conn.cursor(); cur.execute('SELECT password_hash FROM users WHERE student_id = ?', (claims['sub'],)); row = cur.fetchone()
+    finally:
+        conn.close()
+    if not row or not hmac.compare_digest(claims['pv'], password_version(row['password_hash'])):
+        raise HTTPException(401, 'Please sign in again.')
+    return claims['sub']

@@ -238,7 +238,8 @@ async function deleteAccount() {
         const response = await fetch(
             `${API_URL}/auth/delete-account/${encodeURIComponent(STUDENT_ID)}`,
             {
-                method: "DELETE"
+                method: "DELETE",
+                headers: {Authorization: "Bearer " + (localStorage.getItem("access_token") || "")}
             }
         );
 

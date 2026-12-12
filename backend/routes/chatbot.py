@@ -1,4 +1,8 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException
+from uuid import UUID
+import logging
+from backend.services.chat_auth import require_owner
+from backend.services import memory_service as memory
 from pydantic import BaseModel
 import pandas as pd
 
@@ -22,6 +26,7 @@ router = APIRouter(
 
 class ChatRequest(BaseModel):
     message: str
+    session_id: UUID | None = None
 
 
 def get_student_context(student_id: str):
@@ -227,53 +232,53 @@ def get_student_context(student_id: str):
 # CHAT ENDPOINT
 # =============================================================
 
-@router.post("/{student_id}/chat")
-def chat_with_advisor(
-    student_id: str,
-    request: ChatRequest
-):
 
-    message = (request.message or "").strip()
-    if not message:
-        from fastapi import HTTPException
-        raise HTTPException(status_code=400, detail="Please enter a message.")
+class RenameRequest(BaseModel):
+    title: str
 
-    # Academic context is optional: general questions should still be answered.
-    student_context = None
+@router.get('/{student_id}/chat/sessions')
+def list_sessions(student_id: str, sid: str = Depends(require_owner)):
+    return memory.sessions(sid)
+
+@router.post('/{student_id}/chat/sessions')
+def create_session(student_id: str, sid: str = Depends(require_owner)):
+    return memory.create(sid)
+
+@router.get('/{student_id}/chat/sessions/{session_id}/messages')
+def get_messages(student_id: str, session_id: UUID, before: int | None = None, sid: str = Depends(require_owner)):
+    return memory.messages(sid, session_id, before)
+
+@router.patch('/{student_id}/chat/sessions/{session_id}')
+def rename_session(student_id: str, session_id: UUID, request: RenameRequest, sid: str = Depends(require_owner)):
+    title = request.title.strip()
+    if not title or len(title)>100: raise HTTPException(400,'Title must contain 1–100 characters.')
+    memory.rename(sid,session_id,title)
+    return {'success':True}
+
+@router.delete('/{student_id}/chat/sessions/{session_id}')
+def delete_session(student_id: str, session_id: UUID, sid: str = Depends(require_owner)):
+    memory.delete(sid,session_id)
+    return {'success':True}
+
+@router.delete('/{student_id}/chat/history')
+def clear_history(student_id: str, sid: str = Depends(require_owner)):
+    memory.delete(sid)
+    return {'success':True}
+
+@router.post('/{student_id}/chat')
+def chat_with_advisor(student_id: str, request: ChatRequest, sid: str = Depends(require_owner)):
+    message = request.message.strip()
+    if not message or len(message)>4000: raise HTTPException(400,'Enter a message of 1–4000 characters.')
+    context = {}
     try:
-        student_context = get_student_context(student_id)
-    except Exception as context_error:
-        print(f"Unable to load academic context for chatbot: {context_error}")
-
+        context = get_student_context(sid) or {}
+    except Exception as exc:
+        logging.getLogger(__name__).warning('Academic context unavailable: %s',type(exc).__name__)
+    session = request.session_id or memory.create(sid)['id']
     try:
-        ai_response = generate_ai_response(
-            message,
-            student_context or {}
-        )
-
-
-        return {
-
-            "student_id":
-                student_id,
-
-            "message":
-                message,
-
-            "response":
-                ai_response
-
-        }
-
-
-    except Exception as e:
-
-        return {
-
-            "error":
-                "AI service unavailable",
-
-            "details":
-                str(e)
-
-        }
+        response = memory.respond(sid,session,message,context,generate_ai_response)
+    except HTTPException: raise
+    except Exception as exc:
+        logging.getLogger(__name__).warning('Chat generation failed: %s',type(exc).__name__)
+        raise HTTPException(502,'AI service unavailable. Please try again.') from None
+    return {'student_id':sid,'session_id':session,'message':message,'response':response}

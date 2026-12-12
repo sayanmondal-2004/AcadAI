@@ -579,6 +579,8 @@
                         );
                     }
 
+                    if (!loginData.access_token) throw new Error("Authentication upgrade unavailable. Try again after backend deployment.");
+                    localStorage.setItem("access_token", loginData.access_token);
                     localStorage.setItem(
                         "student_id",
                         loginData.student.student_id
@@ -759,6 +761,8 @@
                         // SAVE LOGGED-IN STUDENT
                         // -----------------------------------------
 
+                        if (!data.access_token) throw new Error("Authentication upgrade unavailable. Try again after backend deployment.");
+                        localStorage.setItem("access_token", data.access_token);
                         localStorage.setItem(
                             "student_id",
                             data.student.student_id

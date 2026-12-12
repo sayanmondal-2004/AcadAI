@@ -12,14 +12,14 @@ CONCISE_INSTRUCTION = "Answer directly and helpfully. Do not invent personal dat
 class AIError(RuntimeError):
     pass
 
-def build_messages(prompt, system_prompt=""):
-    return [{"role":"system", "content":system_prompt.strip() or CONCISE_INSTRUCTION}, {"role":"user", "content":prompt}]
+def build_messages(prompt, system_prompt="", history=None):
+    return [{"role":"system", "content":system_prompt.strip() or CONCISE_INSTRUCTION}, *(history or []), {"role":"user", "content":prompt}]
 
-def generate_with_ollama(prompt, system_prompt="", max_tokens=1200, *, json_mode=False, model=None):
+def generate_with_ollama(prompt, system_prompt="", max_tokens=1200, *, json_mode=False, history=None, model=None):
     import ollama
     kwargs = {"format":"json"} if json_mode else {}
     try:
-        response = ollama.Client(timeout=45 if json_mode else 180).chat(model=model or OLLAMA_MODEL, messages=build_messages(prompt, system_prompt), options={"temperature":0.2,"num_predict":max_tokens, **({"num_ctx":8192} if json_mode else {})}, **kwargs)
+        response = ollama.Client(timeout=45 if json_mode else 180).chat(model=model or OLLAMA_MODEL, messages=build_messages(prompt, system_prompt, history), options={"temperature":0.2,"num_predict":max_tokens, **({"num_ctx":8192} if json_mode or history else {})}, **kwargs)
         content = response["message"]["content"]
     except Exception as exc:
         raise AIError("Ollama request failed: " + type(exc).__name__) from None
@@ -27,12 +27,12 @@ def generate_with_ollama(prompt, system_prompt="", max_tokens=1200, *, json_mode
         raise AIError("Ollama returned empty content")
     return content.strip()
 
-def generate_with_openrouter(prompt, system_prompt="", max_tokens=1200, *, json_mode=False, model=None, structured=True):
+def generate_with_openrouter(prompt, system_prompt="", max_tokens=1200, *, json_mode=False, history=None, model=None, structured=True):
     key = os.getenv("OPENROUTER_API_KEY")
     if not key:
         raise AIError("OPENROUTER_API_KEY is missing")
     model = model or OPENROUTER_MODEL
-    payload = {"model":model,"messages":build_messages(prompt,system_prompt),"temperature":0.2,"max_tokens":max_tokens}
+    payload = {"model":model,"messages":build_messages(prompt,system_prompt,history),"temperature":0.2,"max_tokens":max_tokens}
     if json_mode and structured:
         payload["response_format"] = {"type":"json_object"}
         payload["reasoning"] = {"enabled":False}
@@ -52,11 +52,11 @@ def generate_with_openrouter(prompt, system_prompt="", max_tokens=1200, *, json_
     except (requests.RequestException, ValueError, TypeError, AttributeError) as exc:
         raise AIError("OpenRouter request failed: " + type(exc).__name__) from None
 
-def generate_ai_response(prompt, system_prompt="", max_tokens=1200, *, json_mode=False, attempt=0):
+def generate_ai_response(prompt, system_prompt="", max_tokens=1200, *, json_mode=False, attempt=0, history=None):
     if AI_PROVIDER == "ollama":
         model = (os.getenv("OLLAMA_FALLBACK_MODEL") or OLLAMA_MODEL) if attempt else OLLAMA_MODEL
-        return generate_with_ollama(prompt,system_prompt,max_tokens,json_mode=json_mode,model=model)
+        return generate_with_ollama(prompt,system_prompt,max_tokens,json_mode=json_mode,history=history,model=model)
     if AI_PROVIDER == "openrouter":
         model = (os.getenv("OPENROUTER_FALLBACK_MODEL") or OPENROUTER_MODEL) if attempt else OPENROUTER_MODEL
-        return generate_with_openrouter(prompt,system_prompt,max_tokens,json_mode=json_mode,model=model,structured=not attempt)
+        return generate_with_openrouter(prompt,system_prompt,max_tokens,json_mode=json_mode,history=history,model=model,structured=not attempt)
     raise AIError("Unsupported AI_PROVIDER")

@@ -1,5 +1,6 @@
 from fastapi import (
     APIRouter,
+    Depends,
     UploadFile,
     File,
     HTTPException
@@ -81,6 +82,7 @@ from urllib.error import HTTPError, URLError
 from datetime import timedelta
 
 from backend.database import get_connection
+from backend.services.chat_auth import issue_token, require_owner
 
 
 router = APIRouter(
@@ -405,6 +407,7 @@ def login(request: LoginRequest):
     return {
         "success": True,
         "message": "Login successful.",
+        "access_token": issue_token(user["student_id"], user["password_hash"]),
 
         "student": {
 
@@ -1308,8 +1311,9 @@ async def upload_profile_picture(
 # DELETE ACCOUNT
 # ============================================================
 
+@router.delete("/delete-account/{student_id}")
 @router.delete("/account/{student_id}")
-def delete_account(student_id: str):
+def delete_account(student_id: str, authenticated: str = Depends(require_owner)):
 
     student_id = (
         student_id

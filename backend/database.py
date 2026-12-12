@@ -325,6 +325,19 @@ def initialize_database():
         # COMMIT
         # ====================================================
 
+        cursor.execute("""CREATE TABLE IF NOT EXISTS chat_sessions (
+            id UUID PRIMARY KEY, student_id TEXT NOT NULL REFERENCES users(student_id) ON DELETE CASCADE,
+            title TEXT NOT NULL, summary TEXT NOT NULL DEFAULT '', summary_through BIGINT NOT NULL DEFAULT 0,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )""")
+        cursor.execute("""CREATE TABLE IF NOT EXISTS chat_messages (
+            id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+            session_id UUID NOT NULL REFERENCES chat_sessions(id) ON DELETE CASCADE,
+            role TEXT NOT NULL CHECK(role IN ('user','assistant')), content TEXT NOT NULL,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )""")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_chat_owner ON chat_sessions(student_id, updated_at DESC)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_chat_messages ON chat_messages(session_id,id)")
         connection.commit()
 
         print(

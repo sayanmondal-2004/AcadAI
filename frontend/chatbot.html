@@ -359,7 +359,7 @@
 
             <!-- CONTENT -->
 
-            <main class="mx-auto flex w-full max-w-5xl
+            <main class="mx-auto flex w-full max-w-7xl
             flex-1 flex-col p-4 sm:p-6 lg:p-8">
 
 
@@ -392,6 +392,17 @@
                 </section>
 
 
+                <section class="mb-4 rounded-2xl border bg-white p-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="new-chat" class="rounded-lg bg-indigo-600 px-3 py-2 text-white text-sm">+ New chat</button>
+                        <select id="chat-history" aria-label="Conversation history" class="min-w-0 flex-1 rounded-lg border p-2 text-sm"></select>
+                        <button id="rename-chat" class="rounded-lg border p-2 text-sm">Rename</button>
+                        <button id="delete-chat" class="rounded-lg border p-2 text-sm">Delete</button>
+                        <button id="clear-chat" class="rounded-lg border p-2 text-sm text-red-700">Clear all</button>
+                        <button id="older-chat" class="rounded-lg border p-2 text-sm">Older messages</button>
+                    </div>
+                    <p id="chat-status" role="status" class="mt-2 text-xs text-slate-500">History is saved to your account. Relevant conversation and academic context may be sent to your configured AI provider.</p>
+                </section>
                 <!-- CHAT -->
 
                 <section class="flex min-h-[600px]
@@ -567,6 +578,7 @@
     <script>
 
         requireLogin();
+        if (!localStorage.getItem("access_token")) window.location.replace("login.html");
 
 
 
@@ -601,10 +613,7 @@
                     await response.json();
 
 
-                console.log(
-                    "Academic data:",
-                    academicData
-                );
+
 
             }
 
@@ -725,6 +734,7 @@
 
 
             container.appendChild(wrapper);
+            return wrapper;
 
 
             container.scrollTop =
@@ -1007,163 +1017,68 @@
          * SEND MESSAGE
          */
 
-        async function sendMessage(event) {
-
-            event.preventDefault();
-
-            const input =
-                document.getElementById("chat-input");
-
-            const question =
-                input.value.trim();
-
-            if (!question) {
-                return;
-            }
-
-            // Show user's message
-            addMessage(question, "user");
-
-            // Clear input
-            input.value = "";
-
-            // Show temporary AI message
-            addMessage("Thinking...", "ai");
-
-            try {
-
-                const response = await fetch(
-                    `${API_URL}/students/${STUDENT_ID}/chat`,
-                    {
-                        method: "POST",
-
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-
-                        body: JSON.stringify({
-                            message: question
-                        })
-                    }
-                );
-
-
-                // Check HTTP response
-                if (!response.ok) {
-
-                    throw new Error(
-                        `Chat API returned ${response.status}`
-                    );
-
-                }
-
-
-                // Convert response to JSON
-                const data =
-                    await response.json();
-
-
-                console.log(
-                    "AI response:",
-                    data
-                );
-
-
-                // Remove "Thinking..." message
-                const container =
-                    document.getElementById("chat-messages");
-
-                const messages =
-                    container.children;
-
-                if (messages.length > 0) {
-
-                    const lastMessage =
-                        messages[messages.length - 1];
-
-                    if (
-                        lastMessage.textContent.includes(
-                            "Thinking..."
-                        )
-                    ) {
-
-                        lastMessage.remove();
-
-                    }
-
-                }
-
-
-                // Display AI response
-                if (data.response) {
-
-                    addMessage(
-                        data.response,
-                        "ai"
-                    );
-
-                } else if (data.error) {
-
-                    console.error("Backend AI error:", data);
-
-                    addMessage(
-                        `AI Error: ${data.details || data.error}`,
-                        "ai"
-                    );
-
-                } else {
-
-                    addMessage(
-                        "The AI returned an unexpected response.",
-                        "ai"
-                    );
-
-                }
-
-            }
-
-            catch (error) {
-
-                console.error(
-                    "Chat error:",
-                    error
-                );
-
-
-                // Remove "Thinking..." message
-                const container =
-                    document.getElementById("chat-messages");
-
-                const messages =
-                    container.children;
-
-                if (messages.length > 0) {
-
-                    const lastMessage =
-                        messages[messages.length - 1];
-
-                    if (
-                        lastMessage.textContent.includes(
-                            "Thinking..."
-                        )
-                    ) {
-
-                        lastMessage.remove();
-
-                    }
-
-                }
-
-
-                addMessage(
-                    "Sorry, I could not get an answer from the AI service. Please try again in a moment.",
-                    "ai"
-                );
-
-            }
-
+        let activeSession = null, busy = false, oldest = null;
+        const historySelect = document.getElementById('chat-history');
+        const chatBox = document.getElementById('chat-messages');
+        const welcome = chatBox.innerHTML;
+        const status = document.getElementById('chat-status');
+        const base = `${API_URL}/students/${encodeURIComponent(STUDENT_ID)}/chat`;
+        function setBusy(value) {
+            busy=value;
+            document.querySelectorAll('#new-chat,#rename-chat,#delete-chat,#clear-chat,#older-chat,#chat-history,#chat-input,form button[type=submit]').forEach(el=>el.disabled=value);
         }
-
+        async function chatApi(path='', method='GET', body) {
+            const response=await fetch(base+path,{method,headers:{'Authorization':'Bearer '+localStorage.getItem('access_token'),'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});
+            if(response.status===401){logout();throw new Error('Sign in again.');}
+            const data=await response.json();
+            if(!response.ok) throw new Error(typeof data.detail==='string'?data.detail:'Chat request failed.');
+            return data;
+        }
+        async function refreshSessions() {
+            const rows=await chatApi('/sessions');
+            historySelect.replaceChildren(new Option('Select conversation',''));
+            for(const row of rows) historySelect.add(new Option(row.title,row.id));
+            historySelect.value=activeSession||'';
+            return rows;
+        }
+        async function openSession(id) {
+            const rows=id?await chatApi(`/sessions/${id}/messages`):[];
+            activeSession=id||null; oldest=rows[0]?.id??null;
+            chatBox.innerHTML=rows.length?'':welcome;
+            for(const row of rows) addMessage(row.content,row.role==='user'?'user':'ai');
+            historySelect.value=id||'';
+            chatBox.scrollTop=chatBox.scrollHeight;
+        }
+        async function action(fn) {
+            if(busy)return;
+            setBusy(true);
+            try {await fn();} catch(e){status.textContent=e.message;} finally {setBusy(false);}
+        }
+        document.getElementById('new-chat').onclick=()=>action(async()=>{await openSession(null);});
+        historySelect.onchange=()=>action(async()=>{try{await openSession(historySelect.value);}catch(e){historySelect.value=activeSession||'';throw e;}});
+        document.getElementById('rename-chat').onclick=()=>action(async()=>{if(!activeSession)return;const title=prompt('Conversation title',historySelect.selectedOptions[0]?.text||'');if(!title?.trim())return;await chatApi(`/sessions/${activeSession}`,'PATCH',{title:title.trim()});await refreshSessions();});
+        document.getElementById('delete-chat').onclick=()=>action(async()=>{if(!activeSession||!confirm('Delete this conversation?'))return;await chatApi(`/sessions/${activeSession}`,'DELETE');await openSession(null);await refreshSessions();});
+        document.getElementById('clear-chat').onclick=()=>action(async()=>{if(!confirm('Permanently delete all conversations?'))return;await chatApi('/history','DELETE');await openSession(null);await refreshSessions();});
+        document.getElementById('older-chat').onclick=()=>action(async()=>{if(!activeSession||oldest===null)return;const rows=await chatApi(`/sessions/${activeSession}/messages?before=${oldest}`);if(!rows.length){status.textContent='No older messages.';return;}const first=chatBox.firstChild;for(const row of rows){const node=addMessage(row.content,row.role==='user'?'user':'ai');chatBox.insertBefore(node,first);}oldest=rows[0].id;chatBox.scrollTop=0;});
+        async function sendMessage(event) {
+            event.preventDefault();
+            if(busy)return;
+            const input=document.getElementById('chat-input');
+            const question=input.value.trim();
+            if(!question)return;
+            if(question.length>4000){status.textContent='Maximum 4000 characters.';return;}
+            await action(async()=>{
+                if(!activeSession){const row=await chatApi('/sessions','POST');activeSession=row.id;await refreshSessions();}
+                const user=addMessage(question,'user'); input.value='';
+                const thinking=addMessage('Thinking...','ai');
+                try {
+                    const data=await chatApi('','POST',{message:question,session_id:activeSession});
+                    thinking.remove();addMessage(data.response,'ai');
+                } catch(e){thinking.remove();user.remove();input.value=question;throw e;}
+                await refreshSessions();
+            });
+        }
+        action(async()=>{const rows=await refreshSessions();if(rows.length)await openSession(rows[0].id);});
 
         /*
          * QUICK QUESTION
@@ -1177,6 +1092,7 @@
                 );
 
 
+            if (busy) return;
             input.value =
                 question;
 
