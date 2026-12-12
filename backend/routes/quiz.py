@@ -1,4 +1,7 @@
 import secrets
+import logging
+
+logger = logging.getLogger(__name__)
 import time
 
 from fastapi import APIRouter, HTTPException, UploadFile, File, Form
@@ -76,7 +79,7 @@ def create_quiz(request: QuizRequest):
         ) from error
     except Exception as error:
         raise HTTPException(
-            status_code=502, detail=f"AI quiz generation failed: {error}"
+            status_code=502, detail="AI quiz generation failed. Please try again."
         ) from error
 
 
@@ -100,6 +103,7 @@ async def create_document_quiz(
         quiz_store[quiz_id] = {"created_at": time.time(), "quiz": quiz}
         return {"success": True, "quiz_id": quiz_id, "quiz": _public_quiz(quiz)}
     except Exception as error:
+        logger.warning("Document quiz failed: %s", type(error).__name__)
         raise HTTPException(status_code=502, detail="Unable to generate a valid document quiz. Please try again.") from error
 
 
