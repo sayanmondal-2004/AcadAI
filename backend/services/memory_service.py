@@ -61,6 +61,26 @@ def delete(sid,session=None):
             cur.execute('DELETE FROM chat_sessions WHERE id = ? AND student_id = ?', (session,sid))
 
 
+def select_history(rows):
+    # Reserve space for user turns independently of verbose assistant replies.
+    selected = []
+    budgets = {'user': 6000, 'assistant': 3000}
+    for row in reversed(rows):
+        role = row['role']
+        if role not in budgets or budgets[role] <= 0:
+            continue
+        limit = min(budgets[role], 4000 if role == 'user' else 600)
+        content = row['content'][:limit]
+        if not content:
+            continue
+        budgets[role] -= len(content)
+        selected.append({'role': role, 'content': content})
+    selected.reverse()
+    while selected and selected[0]['role'] == 'assistant':
+        selected.pop(0)
+    return selected
+
+
 def respond(sid,session,message,context,answer):
     # Serialize turns per conversation; bounded context, original messages retained.
     with transaction() as cur:
@@ -77,13 +97,9 @@ def respond(sid,session,message,context,answer):
             except Exception as exc:
                 logger.warning('Chat summary failed: %s',type(exc).__name__)
         cur.execute('SELECT role,content FROM chat_messages WHERE session_id = ? AND id > ? ORDER BY id DESC LIMIT 20', (session,through))
-        history=[]; remaining=6000
-        for row in cur.fetchall():
-            if remaining <= 0: break
-            content=row['content'][:min(remaining,1500)]; remaining-=len(content)
-            history.append({'role':row['role'],'content':content})
-        history.reverse()
-        if history and history[0]['role']=='assistant': history.pop(0)
+        rows = list(reversed(cur.fetchall()))
+        history = select_history(rows)
+        logger.warning("Chat memory v2.1.1: retrieved=%d sent=%d user_turns=%d summary=%s", len(rows), len(history), sum(r['role']=='user' for r in history), bool(summary))
         result=answer(message,context,history=history,summary=summary)
         for role,content in [('user',message),('assistant',result)]:
             cur.execute('INSERT INTO chat_messages(session_id,role,content) VALUES (?,?,?)',(session,role,content))

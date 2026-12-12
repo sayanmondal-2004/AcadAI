@@ -734,11 +734,8 @@
 
 
             container.appendChild(wrapper);
+            container.scrollTop = container.scrollHeight;
             return wrapper;
-
-
-            container.scrollTop =
-                container.scrollHeight;
 
         }
 
@@ -1073,6 +1070,7 @@
                 const thinking=addMessage('Thinking...','ai');
                 try {
                     const data=await chatApi('','POST',{message:question,session_id:activeSession});
+                    if (String(data.session_id) !== String(activeSession)) throw new Error('Conversation mismatch. Reload your chat before continuing.');
                     thinking.remove();addMessage(data.response,'ai');
                 } catch(e){thinking.remove();user.remove();input.value=question;throw e;}
                 await refreshSessions();

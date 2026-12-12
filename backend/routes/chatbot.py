@@ -274,6 +274,7 @@ def chat_with_advisor(student_id: str, request: ChatRequest, sid: str = Depends(
         context = get_student_context(sid) or {}
     except Exception as exc:
         logging.getLogger(__name__).warning('Academic context unavailable: %s',type(exc).__name__)
+    logging.getLogger(__name__).warning('Chat memory v2.1.1 request: existing_session=%s', request.session_id is not None)
     session = request.session_id or memory.create(sid)['id']
     try:
         response = memory.respond(sid,session,message,context,generate_ai_response)
