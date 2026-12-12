@@ -341,6 +341,6 @@ def chat_with_advisor(student_id: str, request: ChatRequest, sid: str = Depends(
         logging.getLogger(__name__).warning("Chat AI failure: %s", exc)
         raise HTTPException(503, "AI service unavailable. Please try again later.") from None
     except Exception as exc:
-        logging.getLogger(__name__).warning('Chat generation failed: %s',type(exc).__name__)
+        logging.getLogger(__name__).error('Chat generation failed: %s', type(exc).__name__, exc_info=True)
         raise HTTPException(502,'AI service unavailable. Please try again.') from None
     return {'student_id':sid,'session_id':session,'message':message,'response':response,'attachment':attachment}
