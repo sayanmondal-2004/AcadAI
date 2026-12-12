@@ -1,10 +1,12 @@
 import secrets
 import time
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 from pydantic import BaseModel, Field
 
 from backend.services.quiz_ai import generate_quiz
+from backend.services.document_service import extract_document, MAX_FILE_BYTES
+from starlette.concurrency import run_in_threadpool
 
 router = APIRouter(prefix="/quiz", tags=["AI Quiz"])
 
@@ -78,11 +80,34 @@ def create_quiz(request: QuizRequest):
         ) from error
 
 
+@router.post("/generate-document")
+async def create_document_quiz(
+    file: UploadFile = File(...),
+    subject: str = Form("", max_length=150),
+    topic: str = Form("", max_length=200),
+):
+    try:
+        content = await file.read(MAX_FILE_BYTES + 1)
+        text = await run_in_threadpool(extract_document, file.filename or "", content)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    finally:
+        await file.close()
+    try:
+        _cleanup_expired_quizzes()
+        quiz = await run_in_threadpool(generate_quiz, subject.strip() or "Study material", topic.strip() or "Document concepts", text)
+        quiz_id = secrets.token_urlsafe(32)
+        quiz_store[quiz_id] = {"created_at": time.time(), "quiz": quiz}
+        return {"success": True, "quiz_id": quiz_id, "quiz": _public_quiz(quiz)}
+    except Exception as error:
+        raise HTTPException(status_code=502, detail="Unable to generate a valid document quiz. Please try again.") from error
+
+
 @router.post("/submit")
 def submit_quiz(request: QuizSubmitRequest):
     """Grade a temporary quiz in memory; results are not saved to the database."""
     _cleanup_expired_quizzes()
-    item = quiz_store.pop(request.quiz_id, None)
+    item = quiz_store.get(request.quiz_id)
     if not item:
         raise HTTPException(
             status_code=404,
@@ -101,6 +126,11 @@ def submit_quiz(request: QuizSubmitRequest):
     expected_keys = {str(i) for i in range(QUIZ_QUESTION_COUNT)}
     if set(answers) != expected_keys:
         raise HTTPException(status_code=400, detail="Please submit answers for all 5 questions.")
+
+    if any(value not in {"A", "B", "C", "D"} for value in answers.values()):
+        raise HTTPException(status_code=400, detail="Answers must be A, B, C or D.")
+    if quiz_store.pop(request.quiz_id, None) is None:
+        raise HTTPException(status_code=404, detail="Quiz already submitted.")
 
     score = 0
     review = []

@@ -87,13 +87,13 @@ The advisor can be used for questions related to:
 
 Students can enter a subject or topic they currently find difficult.
 
-The system then generates a 10-question quiz based on the provided topic.
+The system then generates a 5-question quiz based on the provided topic.
 
 Quiz workflow:
 
 1. Student selects **Quiz**
 2. Student enters the subject/topic
-3. AI generates 10 questions
+3. AI generates 5 questions
 4. Student answers the questions
 5. Student submits the quiz
 6. Score is calculated instantly
@@ -154,7 +154,7 @@ Verify Code
 Set New Password
 ```
 
-SMTP credentials are stored securely as environment variables.
+Password recovery uses Resend credentials configured as environment variables.
 
 # Technology Stack
 
@@ -179,8 +179,7 @@ SMTP credentials are stored securely as environment variables.
 - Configurable AI model
 
 ### Email
-- SMTP
-- Gmail App Password
+- Resend HTTPS API
   
 ### API Documentation
 - Swagger UI
@@ -199,8 +198,8 @@ DATABASE_URL=your_database_url
 OPENROUTER_API_KEY=your_openrouter_api_key
 OPENROUTER_MODEL=your_model
 
-SMTP_EMAIL=your_email@gmail.com
-SMTP_APP_PASSWORD=your_google_app_password
+RESEND_API_KEY=your_resend_api_key
+RESEND_FROM_EMAIL=your_verified_sender
 
 ADMIN_NOTIFICATION_KEY=your_admin_key
 ```
@@ -265,7 +264,7 @@ Quiz scores are not persisted in the database.
 The project follows several security principles:
 - Sensitive credentials are stored in environment variables.
 - API keys are not hard-coded into source files.
-- Gmail App Passwords are used for SMTP authentication.
+- Resend API credentials are configured through environment variables for password recovery.
 - Password reset codes are sent through registered email addresses.
 - Password recovery uses verification codes.
 - Quiz scores are not permanently stored.
@@ -311,3 +310,7 @@ GitHub: ```https://github.com/sayanX9889```
 # License
 This project is currently intended for educational and development purposes.
 See the [LICENSE](LICENSE) file for details.
+
+## Document-based quizzes
+
+Upload PDF, DOCX or UTF-8 TXT in the quiz page. Limits: 10 MB, 24,000 extracted characters, 100 PDF pages. Scanned PDFs are unsupported. Extracted text may be sent to the configured AI provider; avoid sensitive documents. Files and quiz results are not intentionally persisted. The existing temporary quiz store expires after one hour and is process-local. Before public deployment, add server-side authentication, request size limits and rate limiting.
