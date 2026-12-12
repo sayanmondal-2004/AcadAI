@@ -1027,14 +1027,14 @@
                     </div>
 
 
-                    <p class="
+                    ${item.message && !/\bis eligible because its prerequisites are satisfied\.?\s*$/i.test(item.message.trim()) ? `<p class="
                         mt-4
                         text-sm
                         text-slate-600
                         leading-6
                     ">
                         ${item.message || ""}
-                    </p>
+                    </p>` : ""}
 
 
                     ${prerequisites.length > 0
