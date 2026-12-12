@@ -74,7 +74,7 @@ def retrieve_pdf(pages, question, history=()):
     prior = words(" ".join(r['content'] for r in history[-4:] if r['role']=='user'))
     explicit = {int(n) for n in re.findall(r"\bpage\s+(\d+)",question.lower())}
     overview = bool(re.search(r"\b(summary|summarize|overview|summarise)\b",question,re.I)) and not explicit
-    if overview or not query:
+    if overview or (not query and not explicit):
         indices = sorted({round(i*(len(chunks)-1)/4) for i in range(5)})
         selected = [chunks[i] for i in indices]
     else:
