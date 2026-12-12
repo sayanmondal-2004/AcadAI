@@ -347,6 +347,30 @@ def initialize_database():
  CHECK(score >= 0 AND score <= total)
 )""")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_quiz_attempts_owner ON quiz_attempts(student_id, completed_at DESC)")
+        cursor.execute("ALTER TABLE quiz_attempts ADD COLUMN IF NOT EXISTS course_code TEXT")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_quiz_course ON quiz_attempts(student_id, course_code)")
+        # One-time migration: only uniquely matched, non-retired legacy links.
+        cursor.execute("""CREATE TABLE IF NOT EXISTS retired_course_codes (
+            student_id TEXT NOT NULL REFERENCES users(student_id) ON DELETE CASCADE,
+            course_code TEXT NOT NULL, PRIMARY KEY(student_id, course_code)
+        )""")
+        cursor.execute("LOCK TABLE quiz_attempts IN ACCESS EXCLUSIVE MODE")
+        cursor.execute("""DO $$ BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid='quiz_attempts'::regclass
+                AND attname='academic_subject_id' AND NOT attisdropped) THEN
+                ALTER TABLE quiz_attempts ADD COLUMN academic_subject_id INTEGER
+                    REFERENCES academic_subjects(id) ON DELETE SET NULL;
+                UPDATE quiz_attempts q SET academic_subject_id = s.id
+                FROM (SELECT student_id, UPPER(TRIM(course_code)) AS code, MIN(id) AS id
+                    FROM academic_subjects GROUP BY student_id, UPPER(TRIM(course_code))
+                    HAVING COUNT(*)=1) s
+                WHERE q.student_id=s.student_id AND UPPER(TRIM(q.course_code))=s.code
+                    AND q.source='topic' AND NOT EXISTS (SELECT 1 FROM retired_course_codes r
+                        WHERE r.student_id=q.student_id AND r.course_code=s.code);
+            END IF;
+        END; $$""")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_quiz_subject ON quiz_attempts(academic_subject_id)")
+        cursor.execute("DROP TABLE IF EXISTS retired_course_codes")
         cursor.execute("ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS attachment JSONB")
         cursor.execute("""CREATE TABLE IF NOT EXISTS course_progress (
  student_id TEXT NOT NULL REFERENCES users(student_id) ON DELETE CASCADE,

@@ -30,16 +30,18 @@ from backend.services.chat_auth import bearer
 def quiz_owner(x_student_id: str = Header(...), authorization = Depends(bearer)):
     return require_owner(x_student_id, authorization)
 
-def store_quiz(quiz_id, quiz, owner, source):
+def store_quiz(quiz_id, quiz, owner, source, course_code=None, academic_subject_id=None):
     with quiz_lock:
         _cleanup_expired_quizzes()
         if len(quiz_store) >= 512:
             raise HTTPException(503, "Quiz capacity reached. Try again later.")
-        quiz_store[quiz_id] = {"created_at": time.monotonic(), "quiz": quiz, "owner": owner, "source": source}
+        quiz_store[quiz_id] = {"created_at": time.monotonic(), "quiz": quiz, "owner": owner, "source": source, "course_code": course_code, "academic_subject_id": academic_subject_id}
 
 
 
 class QuizRequest(BaseModel):
+    academic_subject_id: int | None = Field(default=None, gt=0)
+    course_code: str | None = Field(default=None, max_length=150)
     subject: str = Field(..., min_length=2, max_length=150)
     topic: str = Field(..., min_length=2, max_length=200)
 
@@ -72,11 +74,36 @@ def _public_quiz(quiz: dict) -> dict:
     }
 
 
+@router.get("/academic-courses")
+def academic_courses(owner: str = Depends(quiz_owner)):
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT id, course_code, course_name FROM academic_subjects WHERE student_id=? ORDER BY academic_year DESC, semester DESC, id DESC", (owner,))
+        courses = {}
+        for row in cur.fetchall():
+            code = row['course_code'].strip().upper()
+            courses.setdefault(code, {"course_code": code, "course_name": row['course_name'], "academic_subject_id": row['id']})
+        return {"courses": list(courses.values())}
+    finally:
+        conn.close()
+
+
 @router.post("/generate")
 def create_quiz(request: QuizRequest, owner: str = Depends(quiz_owner)):
     """Generate a temporary five-question quiz."""
     subject = request.subject.strip()
     topic = request.topic.strip()
+    code = request.course_code.strip().upper() if request.course_code else None
+    academic_subject_id = None
+    if code:
+        courses = {c['course_code']: c for c in academic_courses(owner)['courses']}
+        if code not in courses:
+            raise HTTPException(422, "Select a course from your academic profile.")
+        if request.academic_subject_id is not None and request.academic_subject_id != courses[code]["academic_subject_id"]:
+            raise HTTPException(409, "Course changed. Reload the quiz page and select it again.")
+        subject = courses[code]["course_name"]
+        academic_subject_id = courses[code]["academic_subject_id"]
     if not subject or not topic:
         raise HTTPException(status_code=400, detail="Subject and topic are required.")
 
@@ -88,7 +115,7 @@ def create_quiz(request: QuizRequest, owner: str = Depends(quiz_owner)):
             raise ValueError("Quiz generator did not return exactly five questions.")
 
         quiz_id = secrets.token_urlsafe(32)
-        store_quiz(quiz_id, quiz, owner, "topic")
+        store_quiz(quiz_id, quiz, owner, "topic", code, academic_subject_id)
         return {
             "success": True,
             "quiz_id": quiz_id,
@@ -189,10 +216,15 @@ def _submit(request, owner):
     try:
         conn = get_connection()
         cur = conn.cursor()
+        cur.execute("SELECT student_id FROM users WHERE student_id=? FOR UPDATE", (owner,))
+        if not cur.fetchone():
+            raise HTTPException(404, "Student not found.")
+        cur.execute("SELECT id FROM academic_subjects WHERE id=? AND student_id=? AND UPPER(TRIM(course_code))=?", (item.get("academic_subject_id"), owner, item.get("course_code")))
+        linked = cur.fetchone()
         cur.execute("""INSERT INTO quiz_attempts
-            (quiz_id, student_id, subject, topic, source, difficulty, score, total, duration_seconds)
-            VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT (quiz_id) DO NOTHING
-            RETURNING quiz_id""", (request.quiz_id, owner, quiz["subject"], quiz["topic"], item["source"], quiz.get("difficulty", "unclassified"), score, QUIZ_QUESTION_COUNT, duration))
+            (quiz_id, student_id, subject, topic, source, difficulty, score, total, duration_seconds, course_code, academic_subject_id)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (quiz_id) DO NOTHING
+            RETURNING quiz_id""", (request.quiz_id, owner, quiz["subject"], quiz["topic"], item["source"], quiz.get("difficulty", "unclassified"), score, QUIZ_QUESTION_COUNT, duration, item.get("course_code"), linked["id"] if linked else None))
         if not cur.fetchone():
             raise HTTPException(409, "Quiz already recorded.")
         conn.commit()
@@ -225,7 +257,7 @@ def attempts(owner: str = Depends(quiz_owner)):
         cur = conn.cursor()
         cur.execute("SELECT COUNT(*) AS attempt_count FROM quiz_attempts WHERE student_id = ?", (owner,))
         count = cur.fetchone()["attempt_count"]
-        cur.execute("""SELECT subject, topic, source, difficulty, score, total, duration_seconds, completed_at
+        cur.execute("""SELECT course_code, subject, topic, source, difficulty, score, total, duration_seconds, completed_at
             FROM quiz_attempts WHERE student_id = ? ORDER BY completed_at DESC LIMIT 50""", (owner,))
         return {"attempt_count": count, "attempts": cur.fetchall()}
     finally:

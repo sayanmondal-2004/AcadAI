@@ -21,7 +21,7 @@ def build_profile(profile, subjects, attempts, progress, catalog):
     # Inputs ordered newest first by the database. Keep latest subject per code.
     latest = {}
     for row in subjects:
-        key = norm(row.get('course_code')) or norm(row.get('course_name'))
+        key = str(row.get('course_code') or '').strip().upper()
         if key:
             latest.setdefault(key, row)
     names = defaultdict(set)
@@ -32,7 +32,8 @@ def build_profile(profile, subjects, attempts, progress, catalog):
     quizzes = defaultdict(list)
     excluded = 0
     for q in attempts:
-        matches = names.get(norm(q.get('subject')), set())
+        code = str(q.get('course_code') or '').strip().upper()
+        matches = {code} if code in latest and q.get('academic_subject_id') is not None and q.get('academic_subject_id') == latest[code].get('id') else set()
         if q.get('source') != 'topic' or len(matches) != 1:
             excluded += 1
             continue

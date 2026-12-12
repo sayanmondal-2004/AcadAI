@@ -383,6 +383,9 @@
                 Save Semester
 
             </button>
+            <button type="button" id="delete-semester" disabled class="mt-3 w-full rounded-xl border border-red-400 px-4 py-3 font-semibold text-red-500 disabled:opacity-40">
+                <i class="fa-solid fa-trash mr-2"></i>Delete Semester
+            </button>
 
 
             <p
@@ -561,6 +564,11 @@
     // ADD SUBJECT
     // ========================================================
 
+    let removedCodes = new Set();
+    let loadedScope = null;
+    let savedSemesterExists = false;
+    const deleteSemesterButton = document.getElementById("delete-semester");
+    let loadSequence = 0;
     function addSubject(subject = {}) {
 
         const row =
@@ -589,6 +597,7 @@
                         type="text"
                         data-field="course_code"
                         value="${escapeHTML(subject.course_code)}"
+                        ${subject.course_code ? 'readonly title="Saved course code is immutable"' : ''}
                         required
                         placeholder="CSE101"
                         class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-white outline-none focus:border-indigo-500"
@@ -689,6 +698,10 @@
                 "click",
                 function () {
 
+                    if (subject.course_code) {
+                        if (!confirm("Remove this saved subject? Saving will remove its academic record. Quiz history and online course progress will be retained. To remove the entire semester, use Delete Semester.")) return;
+                        removedCodes.add(subject.course_code.trim().toUpperCase());
+                    }
                     row.remove();
 
                 }
@@ -773,10 +786,10 @@
                     courseName.value.trim(),
 
                 marks:
-                    Number(marks.value),
+                    marks.value.trim() === "" ? NaN : Number(marks.value),
 
                 attendance_percent:
-                    Number(attendance.value),
+                    attendance.value.trim() === "" ? NaN : Number(attendance.value),
 
                 status:
                     "completed"
@@ -860,6 +873,7 @@
                 subjectsContainer.innerHTML = "";
 
                 addSubject();
+                loadedScope = `1|${academicYearInput.value.trim()}`;
 
                 updateSemesterTitle();
 
@@ -946,7 +960,38 @@
     // LOAD SELECTED SEMESTER
     // ========================================================
 
+    deleteSemesterButton.addEventListener("click", async () => {
+        const semester = Number(editingSemesterInput.value);
+        const year = academicYearInput.value.trim();
+        if (loadedScope !== `${semester}|${year}` || saveButton.disabled) return;
+        const phrase = `DELETE ${semester} ${year}`;
+        if (prompt(`Permanently delete Semester ${semester} (${year}), all its subjects and semester CGPA? Unsaved edits will be discarded. Quiz history and online course progress are retained; course codes can be reused without old mastery. Type ${phrase} to confirm.`) !== phrase) return;
+        deleteSemesterButton.disabled = saveButton.disabled = true;
+        editingSemesterInput.disabled = academicYearInput.disabled = true;
+        try {
+            const response = await authenticatedFetch(`${API_BASE_URL}/students/${encodeURIComponent(studentId)}/academic-profile/delete-semester`, {
+                method: "POST", headers: {"Content-Type":"application/json"},
+                body: JSON.stringify({semester, academic_year:year, confirmation:phrase})
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Deletion failed.");
+            await loadSemester();
+            if (loadedScope) showStatus(`Semester ${semester} deleted. Quiz history and online course progress retained.`, "success");
+        } catch (error) {
+            showStatus(error.message, "error");
+            deleteSemesterButton.disabled = false;
+        } finally {
+            saveButton.disabled = !loadedScope;
+            editingSemesterInput.disabled = academicYearInput.disabled = false;
+        }
+    });
+
     async function loadSemester() {
+        const sequence = ++loadSequence;
+        loadedScope = null;
+        savedSemesterExists = false;
+        deleteSemesterButton.disabled = true;
+        saveButton.disabled = true;
 
         const semester =
             Number(
@@ -1004,6 +1049,12 @@
             // SEMESTER CGPA
             // =================================================
 
+            if (sequence !== loadSequence) return false;
+            removedCodes.clear();
+            savedSemesterExists = !!(data.semester_cgpa != null || (data.subjects || []).length);
+            deleteSemesterButton.disabled = !savedSemesterExists;
+            loadedScope = `${semester}|${academicYear}`;
+            saveButton.disabled = false;
             semesterCgpaInput.value =
                 data.semester_cgpa ?? "";
 
@@ -1045,6 +1096,7 @@
 
         catch (error) {
 
+            if (sequence !== loadSequence) return false;
             console.error(
                 "[Academic Profile] SEMESTER LOAD ERROR:",
                 error
@@ -1300,6 +1352,8 @@
         async function (event) {
 
             event.preventDefault();
+            if (loadedScope !== `${Number(editingSemesterInput.value)}|${academicYearInput.value.trim()}`) { showStatus("Load the selected semester before saving.", "error"); return; }
+            if ([cgpaInput,targetCgpaInput,semesterCgpaInput].some(x => !x.value.trim())) { showStatus("Complete all CGPA fields.", "error"); return; }
 
 
             const cgpa =
@@ -1399,6 +1453,7 @@
                 semester_cgpa:
                     semesterCgpa,
 
+                removed_course_codes: [...removedCodes],
                 subjects:
                     subjects
 
@@ -1412,6 +1467,8 @@
 
 
             saveButton.disabled = true;
+            deleteSemesterButton.disabled = true;
+            editingSemesterInput.disabled = academicYearInput.disabled = true;
 
 
             showStatus(
@@ -1528,7 +1585,9 @@
 
             finally {
 
-                saveButton.disabled = false;
+                editingSemesterInput.disabled = academicYearInput.disabled = false;
+                saveButton.disabled = !loadedScope;
+                deleteSemesterButton.disabled = !loadedScope || !savedSemesterExists;
 
             }
 

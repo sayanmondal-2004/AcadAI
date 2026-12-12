@@ -19,9 +19,9 @@ def _load_learning_data(owner):
         cur = conn.cursor()
         cur.execute('SELECT career_goal FROM academic_profiles WHERE student_id=?', (owner,))
         profile = cur.fetchone() or {}
-        cur.execute('SELECT course_code, course_name, marks, attendance_percent FROM academic_subjects WHERE student_id=? ORDER BY semester DESC, id DESC', (owner,))
+        cur.execute('SELECT id, course_code, course_name, marks, attendance_percent FROM academic_subjects WHERE student_id=? ORDER BY academic_year DESC, semester DESC, id DESC', (owner,))
         subjects = cur.fetchall()
-        cur.execute('SELECT subject, topic, source, difficulty, score, total, duration_seconds FROM quiz_attempts WHERE student_id=? AND completed_at >= NOW() - INTERVAL \'90 days\' ORDER BY completed_at DESC, quiz_id DESC LIMIT 1000', (owner,))
+        cur.execute('SELECT course_code, subject, topic, source, difficulty, score, total, duration_seconds, academic_subject_id FROM quiz_attempts WHERE student_id=? AND completed_at >= NOW() - INTERVAL \'90 days\' ORDER BY completed_at DESC, quiz_id DESC LIMIT 1000', (owner,))
         attempts = cur.fetchall()
         cur.execute('SELECT course_id, click_count, status FROM course_progress WHERE student_id=?', (owner,))
         progress = cur.fetchall()

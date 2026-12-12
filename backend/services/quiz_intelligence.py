@@ -17,8 +17,8 @@ def summarize_quizzes(attempts,names,latest):
         score,total=q.get('score'),q.get('total')
         if type(score) is not int or type(total) is not int or not 0<=score<=total or total<=0 or q.get('source') not in ('topic','document'):
             invalid+=1; continue
-        key=norm(q.get('subject')); matches=names.get(key,set())
-        category='document' if q['source']=='document' else 'academic' if len(matches)==1 else 'independent'
+        key=norm(q.get('subject')); matches=bool(str(q.get('course_code') or '').strip())
+        category='document' if q['source']=='document' else 'academic' if matches else 'independent'
         groups[category].append(q)
         if category!='academic' and key and key not in ('study material','document','uploaded pdf'):
             topics[(category,key)].append(q)
@@ -26,7 +26,7 @@ def summarize_quizzes(attempts,names,latest):
             recent.append(dict(category=category,subject=str(q.get('subject') or '')[:120],topic=str(q.get('topic') or '')[:120],score=score,total=total,difficulty=str(q.get('difficulty') or '')[:30]))
     interests=[dict(category=c,subject=k,**stats(v)) for (c,k),v in topics.items()]
     interests.sort(key=lambda x:(-x['attempts'],x['subject']))
-    return dict(overall=stats([q for v in groups.values() for q in v]),categories={k:stats(v) for k,v in groups.items()},interests=interests[:30],recent=recent,invalid_records=invalid,scope='Latest 1000 attempts within 90 days; document subject labels are unverified.')
+    return dict(overall=stats([q for v in groups.values() for q in v]),categories={k:stats(v) for k,v in groups.items()},interests=interests[:30],recent=recent,invalid_records=invalid,scope='Latest 1000 attempts within 90 days; Only explicitly linked topic quizzes are academic; legacy unlinked attempts are independent.')
 
 def overall_learning(subjects,intelligence):
     marks=[s['marks'] for s in subjects if s.get('marks') is not None]
