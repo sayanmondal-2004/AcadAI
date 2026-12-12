@@ -392,7 +392,7 @@
             <h2 class="text-base font-bold sm:text-lg">AI Academic Recommendations</h2>
             <a href="recommendations.html" class="shrink-0 text-xs font-semibold text-indigo-600 hover:underline">View all <i class="fa-solid fa-arrow-right ml-1" aria-hidden="true"></i></a>
           </div>
-          <p class="mb-3 text-xs text-slate-500">Free learning resources based on your marks and career goal.</p>
+          <p class="mb-3 text-xs text-slate-500">Free learning resources based on your marks and career goal. Course visits and saved progress are used to personalize learning.</p>
           <div id="dashboard-free-courses" class="grid grid-cols-2 gap-3 sm:gap-4" aria-live="polite"><p class="col-span-full text-sm text-slate-500">Loading personalized courses...</p></div>
           <h3 class="mb-3 mt-6 border-t border-slate-200 pt-4 text-sm font-semibold">Academic guidance &amp; prerequisites</h3>
           <div id="recommendation-cards" class="grid gap-3 md:grid-cols-2 xl:grid-cols-3 sm:gap-4"></div>
@@ -409,6 +409,7 @@
     </div>
   </div>
   <script src="js/auth.js"></script>
+<script src="js/course-activity.js"></script>
 
   <script>
 
@@ -923,6 +924,7 @@
           if (url.protocol === "https:") {
             const link = add("a", "Start learning ↗", "mt-auto pt-2 text-xs font-semibold text-indigo-600 hover:underline");
             link.href = url.href; link.target = "_blank"; link.rel = "noopener noreferrer";
+                            window.CourseActivity.attach(card, link, c, "dashboard");
           }
         } catch (_) { /* Ignore invalid course URLs. */ }
         grid.append(card);

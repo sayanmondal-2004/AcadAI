@@ -18,6 +18,7 @@ from backend.routes.academic_profile import router as academic_profile_router
 from backend.routes.feedback import router as feedback_router
 from backend.routes.feedback import initialize_feedback_table
 from backend.routes.quiz import router as quiz_router
+from backend.routes.course_activity import router as course_activity_router
 from backend.routes.notifications import router as notifications_router
 from backend.routes.notifications import initialize_notifications_table
 
@@ -54,6 +55,7 @@ app.include_router(auth_router)
 app.include_router(academic_profile_router)
 app.include_router(feedback_router)
 app.include_router(quiz_router)
+app.include_router(course_activity_router)
 app.include_router(notifications_router)
 
 

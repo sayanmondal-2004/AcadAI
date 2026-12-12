@@ -347,6 +347,25 @@ def initialize_database():
 )""")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_quiz_attempts_owner ON quiz_attempts(student_id, completed_at DESC)")
         cursor.execute("ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS attachment JSONB")
+        cursor.execute("""CREATE TABLE IF NOT EXISTS course_progress (
+ student_id TEXT NOT NULL REFERENCES users(student_id) ON DELETE CASCADE,
+ course_id TEXT NOT NULL, click_count INTEGER NOT NULL DEFAULT 0 CHECK(click_count >= 0),
+ status TEXT NOT NULL DEFAULT 'not_started' CHECK(status IN ('not_started','in_progress','completed')),
+ progress_percent INTEGER NOT NULL DEFAULT 0 CHECK(progress_percent BETWEEN 0 AND 100),
+ first_accessed_at TIMESTAMPTZ, last_accessed_at TIMESTAMPTZ, completed_at TIMESTAMPTZ,
+ PRIMARY KEY(student_id, course_id),
+ CHECK((status='completed' AND progress_percent=100 AND completed_at IS NOT NULL) OR
+ (status='in_progress' AND progress_percent BETWEEN 0 AND 99 AND completed_at IS NULL) OR
+ (status='not_started' AND progress_percent=0 AND completed_at IS NULL))
+)""")
+        cursor.execute("""CREATE TABLE IF NOT EXISTS course_engagement (
+ student_id TEXT NOT NULL REFERENCES users(student_id) ON DELETE CASCADE,
+ event_id UUID NOT NULL, course_id TEXT NOT NULL,
+ event_type TEXT NOT NULL DEFAULT 'click' CHECK(event_type='click'),
+ source_page TEXT NOT NULL CHECK(source_page IN ('dashboard','recommendations')),
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY(student_id,event_id)
+)""")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_course_engagement_owner ON course_engagement(student_id,course_id,created_at DESC)")
         connection.commit()
 
         print(

@@ -441,7 +441,8 @@
                     <label for="free-course-filter" class="block mt-4 text-sm font-semibold">Filter courses</label>
                     <select id="free-course-filter" class="mt-1 mb-4 rounded-lg border border-slate-200 p-2 text-sm"><option value="all">All courses</option><option value="weak">Weak subjects</option><option value="career">Career growth</option></select>
                     <p id="free-course-empty" class="hidden text-sm text-slate-500">No matching courses. Add subject marks or choose a career goal.</p>
-                    <div id="free-course-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+                    <p class="mb-3 text-xs text-slate-500">Course visits and saved progress are used to personalize learning. Completion is self-reported.</p>
+<div id="free-course-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
                 </section>
 
                 <!-- RECOMMENDATIONS -->
@@ -576,6 +577,7 @@
 
 
     <script src="js/auth.js"></script>
+<script src="js/course-activity.js"></script>
 
     <script>
 
@@ -652,6 +654,7 @@
                         if (url.protocol === 'https:') {
                             const link = add('a', 'Start learning ↗', 'mt-auto pt-3 text-sm font-semibold text-indigo-600');
                             link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer';
+                            window.CourseActivity.attach(card, link, c, "recommendations");
                         }
                     } catch (_) {}
                     grid.append(card);
