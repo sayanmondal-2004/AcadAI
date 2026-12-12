@@ -94,7 +94,7 @@ REQUIRED JSON FORMAT:
     raw = generate_ai_response(
         prompt=prompt,
         system_prompt=system_prompt,
-        max_tokens=2500
+        max_tokens=8000
     )
     data = _extract_json(raw)
 

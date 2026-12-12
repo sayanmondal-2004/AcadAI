@@ -138,7 +138,10 @@ def generate_with_openrouter(
         "model": OPENROUTER_MODEL,
         "messages": messages,
         "temperature": 0.2,
-        "max_tokens": max_tokens
+        "max_tokens": max_tokens,
+        "reasoning": {
+            "enabled": False
+        }
     }
 
     headers = {
