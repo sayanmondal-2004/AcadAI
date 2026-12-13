@@ -625,6 +625,7 @@
 
     <!-- JAVASCRIPT -->
     <script src="js/auth.js"></script>
+<script src="js/rate-limit.js"></script>
 
     <script>
 
@@ -641,10 +642,11 @@
         }
 
 
+        AcadaiRateLimit.bind("plan",document.getElementById("budget-submit"),"Study plan limit");
         async function loadStudyPlan() {
             const button = document.getElementById("budget-submit");
-            if (button.disabled) return;
-            button.disabled = true;
+            if (AcadaiRateLimit.blocked("plan")) return;
+            AcadaiRateLimit.busy("plan",true);
             document.getElementById("loading").classList.remove("hidden");
             document.getElementById("error-box").classList.add("hidden");
             document.getElementById("study-plan-container").classList.add("hidden");
@@ -658,6 +660,7 @@
                 );
 
 
+                AcadaiRateLimit.check(response,"plan");
                 if (!response.ok) {
 
                     throw new Error(
@@ -994,7 +997,7 @@
                     .textContent =
                     error.message;
 
-            } finally { button.disabled = false; }
+            } finally { AcadaiRateLimit.busy("plan",false); }
 
         }
 

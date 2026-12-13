@@ -345,6 +345,12 @@
     </div>
 
     <script src="js/turnstile.js"></script>
+<script src="js/rate-limit.js"></script>
+<script>
+AcadaiRateLimit.bind('login',document.querySelector('#login-form button[type=submit]'),'Login limit');
+AcadaiRateLimit.bind('password',document.getElementById('update-password-button'),'Password update limit');
+AcadaiRateLimit.bind('name',document.getElementById('update-name-button'),'Name update limit');
+</script>
     <script>
 
         const API_URL =
@@ -502,6 +508,7 @@
                     .value;
 
                 const button = document.getElementById("update-password-button");
+                if(AcadaiRateLimit.blocked("password"))return;
 
                 clearUpdatePasswordMessage();
 
@@ -530,7 +537,7 @@
                     return;
                 }
 
-                button.disabled = true;
+                AcadaiRateLimit.busy("password",true);
                 button.innerHTML =
                     '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Updating...';
 
@@ -548,6 +555,7 @@
                         })
                     });
 
+                    AcadaiRateLimit.check(response,"password");
                     const data = await response.json();
 
                     if (!response.ok || !data.success) {
@@ -566,6 +574,7 @@
                     // ------------------------------------------------
                     // AUTOMATIC LOGIN WITH NEW PASSWORD
                     // ------------------------------------------------
+                    if(AcadaiRateLimit.blocked("login")) throw new Error("Password updated. Sign in with your new password after the login cooldown.");
                     const loginResponse = await fetch(`${API_URL}/auth/login`, {
                         method: "POST",
                         headers: {
@@ -578,6 +587,9 @@
                         })
                     });
 
+                    if(loginResponse.status===429){
+                        try { AcadaiRateLimit.check(loginResponse,"login"); } catch(error) { throw new Error("Password updated. Automatic login is rate limited; sign in with your new password after the login cooldown."); }
+                    }
                     const loginData = await loginResponse.json();
 
                     if (!loginResponse.ok || !loginData.success) {
@@ -613,7 +625,7 @@
                         error.message || "Unable to update password."
                     );
                 } finally {
-                    button.disabled = false;
+                    AcadaiRateLimit.busy("password",false);
                     button.innerHTML =
                         '<i class="fa-solid fa-key mr-2"></i>Update Password';
                 }
@@ -629,6 +641,7 @@
                 const currentPassword = document.getElementById("update-name-current-password").value;
                 const fullName = document.getElementById("update-full-name").value.trim().replace(/\s+/g, " ");
                 const button = document.getElementById("update-name-button");
+                if(AcadaiRateLimit.blocked("name"))return;
 
                 if (!studentId || !currentPassword || !fullName) {
                     showUpdateNameMessage("Complete all fields before continuing.");
@@ -639,7 +652,7 @@
                     return;
                 }
 
-                button.disabled = true;
+                AcadaiRateLimit.busy("name",true);
                 button.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Updating...';
                 try {
                     const response = await fetch(`${API_URL}/auth/update-name`, {
@@ -652,6 +665,7 @@
                             full_name: fullName
                         })
                     });
+                    AcadaiRateLimit.check(response,"name");
                     const data = await response.json();
                     if (!response.ok || !data.success) {
                         throw new Error(data.detail || data.error || "Unable to update name.");
@@ -668,7 +682,7 @@
                 } catch (error) {
                     showUpdateNameMessage(error.message || "Unable to update name.");
                 } finally {
-                    button.disabled = false;
+                    AcadaiRateLimit.busy("name",false);
                     button.innerHTML = '<i class="fa-solid fa-user-pen mr-2"></i> Update Name';
                 }
             });
@@ -703,7 +717,8 @@
 
 
                     const button =
-                        event.submitter;
+                        event.submitter || document.querySelector("#login-form button[type=submit]");
+                    if(AcadaiRateLimit.blocked("login"))return;
 
 
                     errorMessage.classList.add(
@@ -724,7 +739,7 @@
                     }
 
 
-                    button.disabled = true;
+                    AcadaiRateLimit.busy("login",true);
 
                     button.innerHTML =
                         '<i class="fa-solid fa-spinner fa-spin mr-2"></i>' +
@@ -753,6 +768,7 @@
                             );
 
 
+                        AcadaiRateLimit.check(response,"login");
                         const data =
                             await response.json();
 
@@ -811,7 +827,7 @@
                     }
                     finally {
 
-                        button.disabled = false;
+                        AcadaiRateLimit.busy("login",false);
 
                         button.innerHTML =
                             '<i class="fa-solid fa-right-to-bracket mr-2"></i>' +
