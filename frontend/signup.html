@@ -15,17 +15,22 @@
     >
 <script src="js/theme.js"></script>
 <link rel="stylesheet" href="css/theme.css">
+    <style>
+        .signup-brand-name { color: #f8fafc; }
+        html[data-theme="light"] .signup-brand-name { color: #202123; }
+        html[data-theme="dark"] .signup-brand-name { color: #ececec; }
+    </style>
 </head>
 
 
-<body class="min-h-screen bg-slate-950 flex items-center justify-center p-6">
+<body class="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-6">
 
     <div class="w-full max-w-md">
 
         <!-- LOGO / TITLE -->
         <div class="text-center mb-8">
 
-            <button type="button" data-acadai-theme-toggle class="acadai-brand mx-auto mb-4 flex items-center gap-3 font-bold"><span class="grid h-10 w-10 place-items-center rounded-xl bg-indigo-600 text-white"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span><span>AcadAI Advisor</span></button>
+            <button type="button" data-acadai-theme-toggle class="acadai-brand mx-auto mb-4 flex items-center justify-center gap-3 font-bold text-white"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-600 text-white"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span><span class="signup-brand-name">AcadAI Advisor</span></button>
 
             
 <h1 class="text-3xl font-bold text-white">
@@ -243,6 +248,11 @@
 
         </div>
 
+        <footer class="mt-5 text-center text-xs leading-relaxed text-slate-400 px-2 pb-2">
+    <a href="privacy.html" class="underline">
+        Privacy information
+    </a>
+</footer>
     </div>
 
 
@@ -376,6 +386,6 @@ form.addEventListener("submit", async function(event) {
 </script>
 
 <script src="js/layout.js"></script>
-<footer class="text-center text-xs text-slate-500 p-3">AcadAI uses academic records, quiz results and course activity to personalize learning. Relevant chat context and document excerpts may be sent to the configured AI provider. <a href="privacy.html" class="underline">Privacy information</a></footer>
+
 </body>
 </html>
