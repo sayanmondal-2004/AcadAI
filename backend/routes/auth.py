@@ -67,7 +67,7 @@ def _delete_cloudinary_picture(student_id: str) -> bool:
     except Exception:
         traceback.print_exc()
         return False
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from datetime import datetime
 import hashlib
 import hmac
@@ -152,50 +152,50 @@ def verify_password(
 # ============================================================
 
 class SignupRequest(BaseModel):
-    turnstile_token: str | None = None
+    turnstile_token: str | None = Field(default=None, max_length=2048)
 
-    student_id: str
-    full_name: str
+    student_id: str = Field(max_length=128)
+    full_name: str = Field(max_length=100)
     email: EmailStr
-    password: str
+    password: str = Field(max_length=1024)
 
 
 class LoginRequest(BaseModel):
-    turnstile_token: str | None = None
+    turnstile_token: str | None = Field(default=None, max_length=2048)
 
-    student_id: str
-    password: str
+    student_id: str = Field(max_length=128)
+    password: str = Field(max_length=1024)
 
 
 class UpdatePasswordRequest(BaseModel):
-    turnstile_token: str | None = None
+    turnstile_token: str | None = Field(default=None, max_length=2048)
 
-    student_id: str
-    current_password: str
-    new_password: str
+    student_id: str = Field(max_length=128)
+    current_password: str = Field(max_length=1024)
+    new_password: str = Field(max_length=1024)
 
 
 class UpdateNameRequest(BaseModel):
-    turnstile_token: str | None = None
+    turnstile_token: str | None = Field(default=None, max_length=2048)
 
-    student_id: str
-    current_password: str
-    full_name: str
+    student_id: str = Field(max_length=128)
+    current_password: str = Field(max_length=1024)
+    full_name: str = Field(max_length=100)
 
 class ForgotPasswordRequest(BaseModel):
-    turnstile_token: str | None = None
+    turnstile_token: str | None = Field(default=None, max_length=2048)
     email: EmailStr
 
 
 class VerifyResetCodeRequest(BaseModel):
     email: EmailStr
-    code: str
+    code: str = Field(max_length=6)
 
 
 class ResetPasswordRequest(BaseModel):
     email: EmailStr
-    reset_token: str
-    new_password: str
+    reset_token: str = Field(max_length=256)
+    new_password: str = Field(max_length=1024)
 
 
 # ============================================================
@@ -210,8 +210,8 @@ def turnstile_config():
 
 @router.post("/signup")
 def signup(request: SignupRequest):
-    user_limit("signup_account", str(request.email).strip().lower(), 3, 3600)
     verify_turnstile(request.turnstile_token, "signup")
+    user_limit("signup_account", str(request.email).strip().lower(), 3, 3600)
 
     student_id = (
         request.student_id
@@ -366,8 +366,8 @@ def signup(request: SignupRequest):
 
 @router.post("/login")
 def login(request: LoginRequest):
-    user_limit("login_account", request.student_id.strip().upper(), 5, 300)
     verify_turnstile(request.turnstile_token, "login")
+    user_limit("login_account", request.student_id.strip().upper(), 5, 300)
 
     student_id = (
         request.student_id
@@ -447,6 +447,7 @@ def login(request: LoginRequest):
 @router.post("/update-password")
 def update_password(request: UpdatePasswordRequest):
     verify_turnstile(request.turnstile_token, "update_password")
+    user_limit("credential_update", request.student_id.strip().upper(), 5, 300)
 
     student_id = request.student_id.strip().upper()
     current_password = request.current_password
@@ -473,6 +474,7 @@ def update_password(request: UpdatePasswordRequest):
             SELECT student_id, password_hash
             FROM users
             WHERE student_id = ?
+            FOR UPDATE
             """,
             (student_id,)
         )
@@ -511,6 +513,7 @@ def update_password(request: UpdatePasswordRequest):
                 detail="Student account not found."
             )
 
+        cursor.execute("UPDATE email_verifications SET used = TRUE, reset_token_hash = NULL, reset_token_expires_at = NULL WHERE student_id = ?", (student_id,))
         connection.commit()
 
         return {
@@ -544,6 +547,7 @@ def update_password(request: UpdatePasswordRequest):
 @router.post("/update-name")
 def update_name(request: UpdateNameRequest):
     verify_turnstile(request.turnstile_token, "update_name")
+    user_limit("credential_update", request.student_id.strip().upper(), 5, 300)
     student_id = request.student_id.strip().upper()
     current_password = request.current_password
     full_name = " ".join(request.full_name.strip().split())
@@ -690,13 +694,13 @@ AcadAI
             response_body = response.read().decode("utf-8")
             if response.status < 200 or response.status >= 300:
                 raise RuntimeError(
-                    f"Resend returned HTTP {response.status}: {response_body}"
+                    f"Resend returned HTTP {response.status}"
                 )
 
     except HTTPError as error:
         error_body = error.read().decode("utf-8", errors="replace")
         raise RuntimeError(
-            f"Resend email API error (HTTP {error.code}): {error_body}"
+            f"Resend email API error (HTTP {error.code})"
         ) from error
     except URLError as error:
         raise RuntimeError(
@@ -706,8 +710,8 @@ AcadAI
 
 @router.post("/forgot-password")
 def forgot_password(request: ForgotPasswordRequest):
-    user_limit("reset_account", str(request.email).strip().lower(), 3, 3600)
     verify_turnstile(request.turnstile_token, "forgot_password")
+    user_limit("reset_account", str(request.email).strip().lower(), 3, 3600)
     email = str(request.email).strip().lower()
 
     connection = get_connection()
@@ -719,6 +723,7 @@ def forgot_password(request: ForgotPasswordRequest):
             SELECT student_id
             FROM users
             WHERE email = ?
+            FOR UPDATE
             """,
             (email,)
         )
@@ -738,7 +743,7 @@ def forgot_password(request: ForgotPasswordRequest):
             SET used = TRUE,
                 reset_token_hash = NULL,
                 reset_token_expires_at = NULL
-            WHERE student_id = ? AND used = FALSE
+            WHERE student_id = ? AND (used = FALSE OR reset_token_hash IS NOT NULL)
             """,
             (user["student_id"],)
         )
@@ -819,6 +824,7 @@ def forgot_password(request: ForgotPasswordRequest):
 @router.post("/verify-reset-code")
 def verify_reset_code(request: VerifyResetCodeRequest):
     email = str(request.email).strip().lower()
+    user_limit("verify_reset_account", email, 10, 900)
     code = request.code.strip()
 
     if not re.fullmatch(r"\d{6}", code):
@@ -831,6 +837,9 @@ def verify_reset_code(request: VerifyResetCodeRequest):
     cursor = connection.cursor()
 
     try:
+        cursor.execute("SELECT student_id FROM users WHERE email = ? FOR UPDATE", (email,))
+        if not cursor.fetchone():
+            raise HTTPException(400, "Invalid or expired reset session.")
         cursor.execute(
             """
             SELECT
@@ -844,6 +853,7 @@ def verify_reset_code(request: VerifyResetCodeRequest):
             WHERE email = ?
             ORDER BY created_at DESC
             LIMIT 1
+            FOR UPDATE
             """,
             (email,)
         )
@@ -951,6 +961,7 @@ def verify_reset_code(request: VerifyResetCodeRequest):
 @router.post("/reset-password")
 def reset_password(request: ResetPasswordRequest):
     email = str(request.email).strip().lower()
+    user_limit("finish_reset_account", email, 10, 900)
     reset_token = request.reset_token.strip()
     new_password = request.new_password
 
@@ -970,6 +981,9 @@ def reset_password(request: ResetPasswordRequest):
     cursor = connection.cursor()
 
     try:
+        cursor.execute("SELECT student_id FROM users WHERE email = ? FOR UPDATE", (email,))
+        if not cursor.fetchone():
+            raise HTTPException(400, "Invalid or expired reset session.")
         reset_token_hash = hash_reset_value(reset_token)
 
         cursor.execute(
@@ -984,6 +998,7 @@ def reset_password(request: ResetPasswordRequest):
               AND used = TRUE
             ORDER BY created_at DESC
             LIMIT 1
+            FOR UPDATE
             """,
             (email, reset_token_hash)
         )

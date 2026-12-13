@@ -14,6 +14,7 @@ def allowed_origins():
 def rule(path, method):
     if method == 'POST':
         if path == '/auth/login': return ('login', 20, 300)
+        if path in ('/auth/update-password', '/auth/update-name'): return ('credential_update', 15, 300)
         if path == '/auth/forgot-password': return ('reset', 3, 3600)
         if path in ('/auth/verify-reset-code', '/auth/reset-password'): return ('verify', 10, 900)
         if path == '/auth/signup': return ('signup', 3, 3600)
@@ -68,8 +69,10 @@ class SecurityMiddleware:
         if method != 'OPTIONS' and path not in ('/health', ''):
             ip = (scope.get('client') or ('unknown', 0))[0]
             specific = rule(path, method)
-            if not self.limiter.allow((ip, 'general'), 120, 60) or (specific and not self.limiter.allow((ip, specific[0]), specific[1], specific[2])):
-                return await reject(429, 'Too many requests. Please try again later.', {'Retry-After': str(specific[2] if specific else 60)})
+            if not self.limiter.allow((ip, 'general'), 120, 60):
+                return await reject(429, 'Too many requests. Please try again later.', {'Retry-After': '60'})
+            if specific and not self.limiter.allow((ip, specific[0]), specific[1], specific[2]):
+                return await reject(429, 'Too many requests. Please try again later.', {'Retry-After': str(specific[2])})
         if method in ('POST', 'PUT', 'PATCH', 'DELETE'):
             cap = 27*1024*1024 if path == '/quiz/generate-document' or path.endswith('/document') else 6*1024*1024 if '/profile-picture/' in path else 1024*1024
             try:
