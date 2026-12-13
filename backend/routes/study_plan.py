@@ -1,3 +1,4 @@
+from backend.services.rate_limit import user_limit
 from fastapi import APIRouter, Depends, HTTPException, Query
 from backend.database import get_connection
 from backend.services.chat_auth import require_owner
@@ -13,6 +14,7 @@ logger=logging.getLogger(__name__)
 
 @router.get('/{student_id}/study-plan')
 def get_study_plan(student_id: str, weekly_hours: float=Query(10,ge=1,le=60), owner: str=Depends(require_owner)):
+    user_limit("study_plan", owner, 2)
     conn=get_connection()
     try:
         cur=conn.cursor()

@@ -9,6 +9,7 @@ from backend.services.security_service import SecurityMiddleware, allowed_origin
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.database import initialize_database
+from backend.services.rate_limit import initialize_rate_limits
 
 from backend.routes.students import router as student_router
 from backend.routes.records import router as records_router
@@ -32,6 +33,7 @@ app = FastAPI(
 )
 
 initialize_database()
+initialize_rate_limits()
 initialize_feedback_table()
 initialize_notifications_table()
 
@@ -42,7 +44,8 @@ app.add_middleware(
     allow_origins=allowed_origins(),
     allow_credentials=False,
     allow_methods=["*"],
-    allow_headers=["*"]
+    allow_headers=["*"],
+    expose_headers=["Retry-After"]
 )
 
 app.include_router(student_router)

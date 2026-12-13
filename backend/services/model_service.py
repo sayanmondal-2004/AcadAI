@@ -1,7 +1,24 @@
 import os
 import logging
 import requests
-from threading import local
+from threading import local, BoundedSemaphore
+from backend.services.rate_limit import provider_limit, setting
+from fastapi import HTTPException
+from contextlib import contextmanager
+
+_slots = {p: BoundedSemaphore(setting(p.upper()+"_CONCURRENT", 2)) for p in ("gemini", "openrouter")}
+
+@contextmanager
+def provider_slot(provider):
+    slot = _slots[provider]
+    if not slot.acquire(blocking=False):
+        raise HTTPException(429, "AI service busy. Try again shortly.", headers={"Retry-After":"5"})
+    try:
+        provider_limit(provider)
+        yield
+    finally:
+        slot.release()
+
 
 logger = logging.getLogger(__name__)
 AI_PROVIDER = os.getenv("AI_PROVIDER", "openrouter").strip().lower()
@@ -38,7 +55,8 @@ def generate_with_openrouter(prompt, system_prompt="", max_tokens=1200, *, json_
         payload["response_format"] = {"type":"json_object"}
         payload["reasoning"] = {"enabled":False}
     try:
-        response = _http_session().post(OPENROUTER_URL, headers={"Authorization":f"Bearer {key}","Content-Type":"application/json","HTTP-Referer":"https://acad-ai.vercel.app","X-Title":"AcadAI"}, json=payload, timeout=(5,45 if json_mode else 180))
+        with provider_slot("openrouter"):
+            response = _http_session().post(OPENROUTER_URL, headers={"Authorization":f"Bearer {key}","Content-Type":"application/json","HTTP-Referer":"https://acad-ai.vercel.app","X-Title":"AcadAI"}, json=payload, timeout=(5,45 if json_mode else 180))
         if not response.ok:
             raise AIError(f"OpenRouter HTTP {response.status_code}", retryable=response.status_code in (408, 429, 500, 502, 503, 504))
         data = response.json()
@@ -63,7 +81,8 @@ def generate_with_gemini(prompt, system_prompt="", max_tokens=1200, *, json_mode
     if json_mode:
         payload["response_format"] = {"type": "json_object"}
     try:
-        response = _http_session().post(GEMINI_URL, headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"}, json=payload, timeout=(5, 45 if json_mode else 60))
+        with provider_slot("gemini"):
+            response = _http_session().post(GEMINI_URL, headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"}, json=payload, timeout=(5, 45 if json_mode else 60))
         if not response.ok:
             raise AIError(f"Gemini HTTP {response.status_code}", retryable=response.status_code in (408, 429, 500, 502, 503, 504))
         data = response.json()

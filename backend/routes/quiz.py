@@ -1,3 +1,4 @@
+from backend.services.rate_limit import user_limit
 import secrets
 import logging
 
@@ -92,6 +93,7 @@ def academic_courses(owner: str = Depends(quiz_owner)):
 @router.post("/generate")
 def create_quiz(request: QuizRequest, owner: str = Depends(quiz_owner)):
     """Generate a temporary five-question quiz."""
+    user_limit("quiz", owner, 3)
     subject = request.subject.strip()
     topic = request.topic.strip()
     code = request.course_code.strip().upper() if request.course_code else None
@@ -140,6 +142,7 @@ async def create_document_quiz(
     topic: str = Form("", max_length=200),
     owner: str = Depends(quiz_owner),
 ):
+    await run_in_threadpool(user_limit, "quiz", owner, 3)
     try:
         content = await file.read(MAX_FILE_BYTES + 1)
         text = await run_in_threadpool(extract_document, file.filename or "", content)

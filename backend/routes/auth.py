@@ -1,3 +1,4 @@
+from backend.services.rate_limit import user_limit
 from fastapi import (
     APIRouter,
     Depends,
@@ -197,6 +198,7 @@ class ResetPasswordRequest(BaseModel):
 
 @router.post("/signup")
 def signup(request: SignupRequest):
+    user_limit("signup_account", str(request.email).strip().lower(), 3, 3600)
 
     student_id = (
         request.student_id
@@ -351,6 +353,7 @@ def signup(request: SignupRequest):
 
 @router.post("/login")
 def login(request: LoginRequest):
+    user_limit("login_account", request.student_id.strip().upper(), 5, 300)
 
     student_id = (
         request.student_id
@@ -687,6 +690,7 @@ AcadAI
 
 @router.post("/forgot-password")
 def forgot_password(request: ForgotPasswordRequest):
+    user_limit("reset_account", str(request.email).strip().lower(), 3, 3600)
     email = str(request.email).strip().lower()
 
     connection = get_connection()

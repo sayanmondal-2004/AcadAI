@@ -13,14 +13,14 @@ def allowed_origins():
 
 def rule(path, method):
     if method == 'POST':
-        if path == '/auth/login': return ('login', 5, 60)
-        if path == '/auth/forgot-password': return ('reset', 3, 900)
+        if path == '/auth/login': return ('login', 20, 300)
+        if path == '/auth/forgot-password': return ('reset', 3, 3600)
         if path in ('/auth/verify-reset-code', '/auth/reset-password'): return ('verify', 10, 900)
-        if path == '/auth/signup': return ('signup', 5, 900)
-        if path == '/quiz/generate': return ('quiz', 5, 60)
-        if path == '/quiz/generate-document' or path.endswith('/document'): return ('document', 3, 60)
-        if path.endswith('/chat'): return ('chat', 15, 60)
-    if path.endswith('/study-plan'): return ('plan', 5, 60)
+        if path == '/auth/signup': return ('signup', 3, 3600)
+        if path == '/quiz/generate': return ('quiz', 30, 60)
+        if path == '/quiz/generate-document' or path.endswith('/document'): return ('document', 20, 60)
+        if path.endswith('/chat'): return ('chat', 60, 60)
+    if path.endswith('/study-plan'): return ('plan', 20, 60)
     return None
 
 

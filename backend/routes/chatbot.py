@@ -1,3 +1,4 @@
+from backend.services.rate_limit import user_limit
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from uuid import UUID
 import logging
@@ -285,6 +286,7 @@ def document_status(student_id: str, session_id: UUID, sid: str = Depends(requir
 
 @router.post('/{student_id}/chat/sessions/{session_id}/document')
 def upload_document(student_id: str, session_id: UUID, file: UploadFile = File(...), sid: str = Depends(require_owner)):
+    user_limit("pdf_upload", sid, 5, 600)
     with memory.transaction() as cur:
         memory.owned(cur,sid,session_id)
     try:
@@ -308,6 +310,9 @@ def remove_document(student_id: str, session_id: UUID, sid: str = Depends(requir
 
 @router.post('/{student_id}/chat')
 def chat_with_advisor(student_id: str, request: ChatRequest, sid: str = Depends(require_owner)):
+    user_limit("chat", sid, 5)
+    if request.use_document:
+        user_limit("pdf_chat", sid, 3)
     message = request.message.strip()
     if not message or len(message)>4000: raise HTTPException(400,'Enter a message of 1–4000 characters.')
     context = {}
