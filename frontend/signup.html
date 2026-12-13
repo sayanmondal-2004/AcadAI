@@ -246,6 +246,7 @@
     </div>
 
 
+<script src="js/turnstile.js"></script>
 <script>
 const API_URL = "https://acad-ai-backend-6494.onrender.com";
 
@@ -338,14 +339,15 @@ form.addEventListener("submit", async function(event) {
                 student_id: studentId,
                 full_name: fullName,
                 email: email,
-                password: password
+                password: password,
+                turnstile_token: await AcadaiTurnstile.token(API_URL, "signup-form", "signup")
             })
         });
 
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-            showMessage(data.error || "Unable to create account.", "error");
+            showMessage(data.detail || data.error || "Unable to create account.", "error");
             button.disabled = false;
             button.innerHTML = '<i class="fa-solid fa-user-plus mr-2"></i>Create Account';
             return;
@@ -360,7 +362,7 @@ form.addEventListener("submit", async function(event) {
     } catch (error) {
         console.error(error);
         showMessage(
-            "Cannot connect to the server. Make sure FastAPI is running.",
+            error.message || "Cannot connect to the server.",
             "error"
         );
         button.disabled = false;

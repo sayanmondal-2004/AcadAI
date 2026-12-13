@@ -344,6 +344,7 @@
         </div>
     </div>
 
+    <script src="js/turnstile.js"></script>
     <script>
 
         const API_URL =
@@ -542,6 +543,7 @@
                         body: JSON.stringify({
                             student_id: studentId,
                             current_password: currentPassword,
+                            turnstile_token: await AcadaiTurnstile.token(API_URL, "update-password-form", "update_password"),
                             new_password: newPassword
                         })
                     });
@@ -571,7 +573,8 @@
                         },
                         body: JSON.stringify({
                             student_id: studentId,
-                            password: newPassword
+                            password: newPassword,
+                            turnstile_token: await AcadaiTurnstile.token(API_URL, "update-password-form", "login")
                         })
                     });
 
@@ -645,6 +648,7 @@
                         body: JSON.stringify({
                             student_id: studentId,
                             current_password: currentPassword,
+                            turnstile_token: await AcadaiTurnstile.token(API_URL, "update-name-form", "update_name"),
                             full_name: fullName
                         })
                     });
@@ -742,7 +746,8 @@
 
                                     body: JSON.stringify({
                                         student_id: studentId,
-                                        password: password
+                                        password: password,
+                                        turnstile_token: await AcadaiTurnstile.token(API_URL, "login-form", "login")
                                     })
                                 }
                             );
@@ -755,7 +760,7 @@
                         if (!response.ok || !data.success) {
 
                             throw new Error(
-                                data.error ||
+                                data.detail || data.error ||
                                 "Invalid Student ID or password."
                             );
                         }

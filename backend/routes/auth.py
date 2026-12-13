@@ -1,3 +1,4 @@
+from backend.services.turnstile_service import configuration, verify_turnstile
 from backend.services.rate_limit import user_limit
 from fastapi import (
     APIRouter,
@@ -151,6 +152,7 @@ def verify_password(
 # ============================================================
 
 class SignupRequest(BaseModel):
+    turnstile_token: str | None = None
 
     student_id: str
     full_name: str
@@ -159,12 +161,14 @@ class SignupRequest(BaseModel):
 
 
 class LoginRequest(BaseModel):
+    turnstile_token: str | None = None
 
     student_id: str
     password: str
 
 
 class UpdatePasswordRequest(BaseModel):
+    turnstile_token: str | None = None
 
     student_id: str
     current_password: str
@@ -172,12 +176,14 @@ class UpdatePasswordRequest(BaseModel):
 
 
 class UpdateNameRequest(BaseModel):
+    turnstile_token: str | None = None
 
     student_id: str
     current_password: str
     full_name: str
 
 class ForgotPasswordRequest(BaseModel):
+    turnstile_token: str | None = None
     email: EmailStr
 
 
@@ -196,9 +202,16 @@ class ResetPasswordRequest(BaseModel):
 # SIGNUP
 # ============================================================
 
+@router.get("/turnstile-config")
+def turnstile_config():
+    enabled, site, _, _ = configuration()
+    return {"enabled": enabled, "site_key": site if enabled else None}
+
+
 @router.post("/signup")
 def signup(request: SignupRequest):
     user_limit("signup_account", str(request.email).strip().lower(), 3, 3600)
+    verify_turnstile(request.turnstile_token, "signup")
 
     student_id = (
         request.student_id
@@ -354,6 +367,7 @@ def signup(request: SignupRequest):
 @router.post("/login")
 def login(request: LoginRequest):
     user_limit("login_account", request.student_id.strip().upper(), 5, 300)
+    verify_turnstile(request.turnstile_token, "login")
 
     student_id = (
         request.student_id
@@ -432,6 +446,7 @@ def login(request: LoginRequest):
 
 @router.post("/update-password")
 def update_password(request: UpdatePasswordRequest):
+    verify_turnstile(request.turnstile_token, "update_password")
 
     student_id = request.student_id.strip().upper()
     current_password = request.current_password
@@ -528,6 +543,7 @@ def update_password(request: UpdatePasswordRequest):
 
 @router.post("/update-name")
 def update_name(request: UpdateNameRequest):
+    verify_turnstile(request.turnstile_token, "update_name")
     student_id = request.student_id.strip().upper()
     current_password = request.current_password
     full_name = " ".join(request.full_name.strip().split())
@@ -691,6 +707,7 @@ AcadAI
 @router.post("/forgot-password")
 def forgot_password(request: ForgotPasswordRequest):
     user_limit("reset_account", str(request.email).strip().lower(), 3, 3600)
+    verify_turnstile(request.turnstile_token, "forgot_password")
     email = str(request.email).strip().lower()
 
     connection = get_connection()
