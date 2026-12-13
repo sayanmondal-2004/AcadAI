@@ -877,7 +877,7 @@ html body .chat-toolbar #delete-chat:not(:disabled):hover, html body .chat-toolb
         async function action(fn) {
             if(busy)return;
             setBusy(true);status.textContent="";
-            try {await fn();} catch(e){status.textContent=e.message;} finally {setBusy(false);}
+            try {await fn();} catch(e){status.textContent=AcadaiRateLimit.hasCountdown(e)?"":e.message;} finally {setBusy(false);}
         }
         document.getElementById('new-chat').onclick=()=>action(async()=>{await openSession(null);});
         historySelect.onchange=()=>action(async()=>{try{await openSession(historySelect.value);}catch(e){historySelect.value=activeSession||'';throw e;}});

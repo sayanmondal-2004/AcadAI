@@ -365,7 +365,7 @@ form.addEventListener("submit", async function(event) {
 
     } catch (error) {
         console.error(error);
-        showMessage(
+        if (!AcadaiRateLimit.hasCountdown(error)) showMessage(
             error.message || "Cannot connect to the server.",
             "error"
         );

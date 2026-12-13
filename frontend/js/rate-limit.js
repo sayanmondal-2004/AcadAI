@@ -40,7 +40,12 @@ window.AcadaiRateLimit = (() => {
         }
         const error=new Error(wait===null?'Request limit reached. Please try again later.':'Request was rate limited. Retry when the countdown ends.');
         error.status=429;
+        error.cooldownKey = s && wait !== null ? key : null;
         throw error;
     }
-    return {bind,busy,blocked,check};
+    function hasCountdown(error) {
+        const s = states.get(error?.cooldownKey);
+        return error?.status === 429 && !!s && remaining(s) > 0;
+    }
+    return {bind,busy,blocked,check,hasCountdown};
 })();

@@ -987,15 +987,10 @@
                     .classList.add("hidden");
 
 
-                document
-                    .getElementById("error-box")
-                    .classList.remove("hidden");
-
-
-                document
-                    .getElementById("error-message")
-                    .textContent =
-                    error.message;
+                if (!AcadaiRateLimit.hasCountdown(error)) {
+                    document.getElementById("error-box").classList.remove("hidden");
+                    document.getElementById("error-message").textContent = error.message;
+                }
 
             } finally { AcadaiRateLimit.busy("plan",false); }
 
