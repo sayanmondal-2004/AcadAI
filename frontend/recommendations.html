@@ -934,7 +934,7 @@
                 if (Array.isArray(data.free_courses)) {
                     let courses = data.free_courses;
                     try {
-                        const r = await authenticatedFetch(`${API_URL}/students/${STUDENT_ID}/learning-profile/courses`, {headers: {Authorization: "Bearer " + localStorage.getItem("access_token")}});
+                        const r = await authenticatedFetch(`${API_URL}/students/${STUDENT_ID}/learning-profile/courses`, {headers: {Authorization: "Bearer " + sessionStorage.getItem("access_token")}});
                         if (r.ok) { const result = await r.json(); if (Array.isArray(result.free_courses)) courses = result.free_courses; }
                     } catch (e) { console.warn("Adaptive courses unavailable", e); }
                     renderFreeCourses(courses);
@@ -997,7 +997,7 @@
 
   function mobileStudentId() {
     if (typeof STUDENT_ID !== "undefined" && STUDENT_ID) return STUDENT_ID;
-    return localStorage.getItem("student_id") || "";
+    return sessionStorage.getItem("student_id") || "";
   }
 
   window.openMobileAcadAIMenu = function () {

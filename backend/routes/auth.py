@@ -84,7 +84,7 @@ from urllib.error import HTTPError, URLError
 from datetime import timedelta
 
 from backend.database import get_connection
-from backend.services.chat_auth import issue_token, require_owner
+from backend.services.chat_auth import issue_token, require_owner, revoke_session
 
 
 router = APIRouter(
@@ -622,7 +622,8 @@ MAX_OTP_ATTEMPTS = 5
 
 
 def hash_reset_value(value: str) -> str:
-    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+    from backend.services.chat_auth import secret
+    return hmac.new(secret().encode(), ("password-reset:" + value).encode(), hashlib.sha256).hexdigest()
 
 
 def send_password_reset_email(email: str, otp: str):
@@ -1549,3 +1550,6 @@ def delete_account(student_id: str, authenticated: str = Depends(require_owner))
     finally:
 
         connection.close()
+
+
+router.add_api_route("/logout/{student_id}", revoke_session, methods=["POST"])

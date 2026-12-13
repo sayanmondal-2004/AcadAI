@@ -1,3 +1,4 @@
+["access_token", "token", "student_id", "student_name", "student_profile"].forEach(key => localStorage.removeItem(key));
 /* ==========================================
    AcadAI Advisor - Shared Authentication
    ========================================== */
@@ -12,7 +13,7 @@ function authenticatedFetch(input, options = {}) {
         throw new Error("Unexpected API origin");
     }
     const headers = new Headers(options.headers || {});
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
     if (token) headers.set("Authorization", "Bearer " + token);
     const request = () => fetch(url.href, {...options, headers, redirect: "error"});
     // Coalesce only identical, default GET profile reads while in flight.
@@ -30,7 +31,7 @@ function authenticatedFetch(input, options = {}) {
     return request();
 }
 
-const STUDENT_ID = localStorage.getItem("student_id");
+const STUDENT_ID = sessionStorage.getItem("student_id");
 
 const DEFAULT_AVATAR =
     "https://ui-avatars.com/api/?name=Student&background=e0e7ff&color=4f46e5&size=128";
@@ -40,7 +41,7 @@ const DEFAULT_AVATAR =
 // ==========================================
 
 function requireLogin() {
-    if (!STUDENT_ID || !localStorage.getItem("access_token")) {
+    if (!STUDENT_ID || !sessionStorage.getItem("access_token")) {
         window.location.href = "login.html";
         return false;
     }
@@ -155,18 +156,17 @@ async function loadStudentProfile() {
             });
 
             // Keep the name available to other frontend pages.
-            localStorage.setItem("student_name", cleanName);
+            sessionStorage.setItem("student_name", cleanName);
 
             try {
                 const cachedProfile = JSON.parse(
-                    localStorage.getItem("student_profile") || "{}"
+                    sessionStorage.getItem("student_profile") || "{}"
                 );
 
                 cachedProfile.name = cleanName;
                 cachedProfile.full_name = cleanName;
 
-                localStorage.setItem(
-                    "student_profile",
+                sessionStorage.setItem("student_profile",
                     JSON.stringify(cachedProfile)
                 );
             } catch (error) {
@@ -234,12 +234,19 @@ async function loadStudentProfile() {
 // LOGOUT
 // ==========================================
 
-function logout() {
-    localStorage.removeItem("student_id");
-    localStorage.removeItem("student_profile");
-    localStorage.removeItem("student_name");
-    localStorage.removeItem("token");
-    localStorage.removeItem("access_token");
+async function logout() {
+    const token = sessionStorage.getItem("access_token");
+    if (token && STUDENT_ID) {
+        try {
+            const response = await authenticatedFetch(`${API_URL}/auth/logout/${encodeURIComponent(STUDENT_ID)}`, {method:"POST", signal: AbortSignal.timeout(8000)});
+            if (!response.ok && response.status !== 401) throw new Error("Revocation failed");
+        } catch (_) { alert("Server logout could not be confirmed. Local sign-in will be cleared."); }
+    }
+    sessionStorage.removeItem("student_id");
+    sessionStorage.removeItem("student_profile");
+    sessionStorage.removeItem("student_name");
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("access_token");
 
     window.location.href = "login.html";
 }
@@ -265,7 +272,7 @@ async function deleteAccount() {
             `${API_URL}/auth/delete-account/${encodeURIComponent(STUDENT_ID)}`,
             {
                 method: "DELETE",
-                headers: {Authorization: "Bearer " + (localStorage.getItem("access_token") || "")}
+                headers: {Authorization: "Bearer " + (sessionStorage.getItem("access_token") || "")}
             }
         );
 
@@ -283,11 +290,11 @@ async function deleteAccount() {
             );
         }
 
-        localStorage.removeItem("student_id");
-        localStorage.removeItem("student_profile");
-        localStorage.removeItem("student_name");
-        localStorage.removeItem("token");
-        localStorage.removeItem("access_token");
+        sessionStorage.removeItem("student_id");
+        sessionStorage.removeItem("student_profile");
+        sessionStorage.removeItem("student_name");
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("access_token");
 
         alert("Your account has been deleted successfully.");
         window.location.href = "login.html";

@@ -452,7 +452,7 @@ html body .chat-toolbar #delete-chat:not(:disabled):hover, html body .chat-toolb
     <script>
 
         requireLogin();
-        if (!localStorage.getItem("access_token")) window.location.replace("login.html");
+        if (!sessionStorage.getItem("access_token")) window.location.replace("login.html");
 
 
 
@@ -849,7 +849,7 @@ html body .chat-toolbar #delete-chat:not(:disabled):hover, html body .chat-toolb
             AcadaiRateLimit.busy("chat",value); AcadaiRateLimit.busy("upload",value);
         }
         async function chatApi(path='', method='GET', body) {
-            const response=await authenticatedFetch(base+path,{method,headers:{'Authorization':'Bearer '+localStorage.getItem('access_token'),...(body instanceof FormData?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{body:body instanceof FormData?body:JSON.stringify(body)})});
+            const response=await authenticatedFetch(base+path,{method,headers:{'Authorization':'Bearer '+sessionStorage.getItem('access_token'),...(body instanceof FormData?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{body:body instanceof FormData?body:JSON.stringify(body)})});
             if(method==='POST' && (path==='' || path.endsWith('/document'))) AcadaiRateLimit.check(response,path===''?'chat':'upload');
             if(response.status===401){logout();throw new Error('Sign in again.');}
             const data=await response.json().catch(()=>({}));
@@ -1013,7 +1013,7 @@ html body .chat-toolbar #delete-chat:not(:disabled):hover, html body .chat-toolb
 
   function mobileStudentId() {
     if (typeof STUDENT_ID !== "undefined" && STUDENT_ID) return STUDENT_ID;
-    return localStorage.getItem("student_id") || "";
+    return sessionStorage.getItem("student_id") || "";
   }
 
   window.openMobileAcadAIMenu = function () {
@@ -1066,9 +1066,9 @@ html body .chat-toolbar #delete-chat:not(:disabled):hover, html body .chat-toolb
           value.trim().toLowerCase() !== "student");
       if (returnedName) {
         setText("mobile-menu-student-name", returnedName.trim(), "Student");
-        localStorage.setItem("student_name", returnedName.trim());
+        sessionStorage.setItem("student_name", returnedName.trim());
       } else {
-        const cachedName = localStorage.getItem("student_name");
+        const cachedName = sessionStorage.getItem("student_name");
         if (cachedName) setText("mobile-menu-student-name", cachedName, "Student");
       }
       setText("mobile-menu-student-id", student.student_id || sid, sid);

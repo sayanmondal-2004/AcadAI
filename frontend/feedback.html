@@ -758,7 +758,7 @@
 
   function mobileStudentId() {
     if (typeof STUDENT_ID !== "undefined" && STUDENT_ID) return STUDENT_ID;
-    return localStorage.getItem("student_id") || "";
+    return sessionStorage.getItem("student_id") || "";
   }
 
   window.openMobileAcadAIMenu = function () {

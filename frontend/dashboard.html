@@ -468,7 +468,7 @@
         // The academic student endpoint may return academic-profile data
         // without the registered full_name, so do not use student.name here.
         let registeredName =
-          localStorage.getItem("student_name") || "";
+          sessionStorage.getItem("student_name") || "";
 
         try {
           const profileResponse = await authenticatedFetch(
@@ -478,7 +478,7 @@
             const profile = await profileResponse.json();
             registeredName = String(profile.full_name || profile.name || profile.student_name || "").trim() || registeredName;
             if (registeredName) {
-              localStorage.setItem("student_name", registeredName);
+              sessionStorage.setItem("student_name", registeredName);
             }
           } else {
             console.warn("Unable to load registered student name:", profileResponse.status);
@@ -584,7 +584,7 @@
         {
                     let courses = analysis.free_courses;
                     try {
-                        const r = await authenticatedFetch(`${API_URL}/students/${STUDENT_ID}/learning-profile/courses`, {headers: {Authorization: "Bearer " + localStorage.getItem("access_token")}});
+                        const r = await authenticatedFetch(`${API_URL}/students/${STUDENT_ID}/learning-profile/courses`, {headers: {Authorization: "Bearer " + sessionStorage.getItem("access_token")}});
                         if (r.ok) { const result = await r.json(); if (Array.isArray(result.free_courses)) courses = result.free_courses; }
                     } catch (e) { console.warn("Adaptive courses unavailable", e); }
                     renderDashboardFreeCourses(courses);
@@ -1742,7 +1742,7 @@
 
   function mobileStudentId() {
     if (typeof STUDENT_ID !== "undefined" && STUDENT_ID) return STUDENT_ID;
-    return localStorage.getItem("student_id") || "";
+    return sessionStorage.getItem("student_id") || "";
   }
 
   window.openMobileAcadAIMenu = function () {
@@ -1787,7 +1787,7 @@
 
       // The registered name is stored in users.full_name and returned as
       // full_name by /auth/profile/{student_id}; student.name may be absent.
-      let registeredName = localStorage.getItem("student_name") || "";
+      let registeredName = sessionStorage.getItem("student_name") || "";
       try {
         const profileResponse = await authenticatedFetch(
           `${mobileApiUrl()}/auth/profile/${encodeURIComponent(sid)}`
@@ -1795,7 +1795,7 @@
         if (profileResponse.ok) {
           const profile = await profileResponse.json();
           registeredName = String(profile.full_name || profile.name || profile.student_name || "").trim() || registeredName;
-          if (registeredName) localStorage.setItem("student_name", registeredName);
+          if (registeredName) sessionStorage.setItem("student_name", registeredName);
         }
       } catch (profileError) {
         console.warn("Unable to load mobile profile name:", profileError);

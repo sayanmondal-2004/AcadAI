@@ -344,7 +344,8 @@
         </div>
     </div>
 
-    <script src="js/turnstile.js"></script>
+    <script>["access_token", "token", "student_id", "student_name", "student_profile"].forEach(key => localStorage.removeItem(key));</script>
+<script src="js/turnstile.js"></script>
 <script src="js/rate-limit.js"></script>
 <script>
 AcadaiRateLimit.bind('login',document.querySelector('#login-form button[type=submit]'),'Login limit');
@@ -387,7 +388,7 @@ AcadaiRateLimit.bind('name',document.getElementById('update-name-button'),'Name 
             updatePasswordModal.classList.add("flex");
 
             const savedStudentId =
-                localStorage.getItem("student_id") || "";
+                sessionStorage.getItem("student_id") || "";
 
             document.getElementById("update-student-id").value = savedStudentId;
             document.getElementById("update-current-password").value = "";
@@ -599,14 +600,12 @@ AcadaiRateLimit.bind('name',document.getElementById('update-name-button'),'Name 
                     }
 
                     if (!loginData.access_token) throw new Error("Authentication upgrade unavailable. Try again after backend deployment.");
-                    localStorage.setItem("access_token", loginData.access_token);
-                    localStorage.setItem(
-                        "student_id",
+                    sessionStorage.setItem("access_token", loginData.access_token);
+                    sessionStorage.setItem("student_id",
                         loginData.student.student_id
                     );
 
-                    localStorage.setItem(
-                        "student_name",
+                    sessionStorage.setItem("student_name",
                         loginData.student.full_name
                     );
 
@@ -670,9 +669,9 @@ AcadaiRateLimit.bind('name',document.getElementById('update-name-button'),'Name 
                     }
 
                     // Keep the locally cached name in sync when this is the saved account.
-                    const savedStudentId = (localStorage.getItem("student_id") || "").trim().toUpperCase();
+                    const savedStudentId = (sessionStorage.getItem("student_id") || "").trim().toUpperCase();
                     if (savedStudentId === studentId) {
-                        localStorage.setItem("student_name", data.full_name || fullName);
+                        sessionStorage.setItem("student_name", data.full_name || fullName);
                     }
                     showUpdateNameMessage("Name updated successfully. Your new name will appear after you sign in again.", true);
                     document.getElementById("update-name-current-password").value = "";
@@ -785,15 +784,13 @@ AcadaiRateLimit.bind('name',document.getElementById('update-name-button'),'Name 
                         // -----------------------------------------
 
                         if (!data.access_token) throw new Error("Authentication upgrade unavailable. Try again after backend deployment.");
-                        localStorage.setItem("access_token", data.access_token);
-                        localStorage.setItem(
-                            "student_id",
+                        sessionStorage.setItem("access_token", data.access_token);
+                        sessionStorage.setItem("student_id",
                             data.student.student_id
                         );
 
 
-                        localStorage.setItem(
-                            "student_name",
+                        sessionStorage.setItem("student_name",
                             data.student.full_name
                         );
 

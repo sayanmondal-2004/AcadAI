@@ -656,7 +656,7 @@
 
                 const response = await authenticatedFetch(
                     `${API_URL}/students/${encodeURIComponent(STUDENT_ID)}/study-plan?weekly_hours=${encodeURIComponent(document.getElementById("budget-hours").value)}`,
-                    {headers:{Authorization:"Bearer " + (localStorage.getItem("access_token") || "")}}
+                    {headers:{Authorization:"Bearer " + (sessionStorage.getItem("access_token") || "")}}
                 );
 
 
@@ -1015,7 +1015,7 @@
 
             function mobileStudentId() {
                 if (typeof STUDENT_ID !== "undefined" && STUDENT_ID) return STUDENT_ID;
-                return localStorage.getItem("student_id") || "";
+                return sessionStorage.getItem("student_id") || "";
             }
 
             window.openMobileAcadAIMenu = function () {

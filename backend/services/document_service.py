@@ -7,7 +7,7 @@ from docx import Document
 MAX_FILE_BYTES = 25 * 1024 * 1024
 MAX_TEXT_CHARS = 500000
 
-def extract_document(filename: str, content: bytes) -> str:
+def _extract_document(filename: str, content: bytes) -> str:
     if not content or len(content) > MAX_FILE_BYTES:
         raise ValueError("Upload a nonempty document of at most 25 MB.")
     ext = Path(filename).suffix.lower()
@@ -17,7 +17,7 @@ def extract_document(filename: str, content: bytes) -> str:
         if ext == ".txt":
             text = content.decode("utf-8-sig")
         elif ext == ".pdf":
-            text = "\n".join(extract_pdf_pages(content))
+            text = "\n".join(_extract_pdf_pages(content))
         else:
             with zipfile.ZipFile(io.BytesIO(content)) as archive:
                 if sum(i.file_size for i in archive.infolist()) > 40 * 1024 * 1024:
@@ -36,7 +36,7 @@ def extract_document(filename: str, content: bytes) -> str:
     return text
 
 
-def extract_pdf_pages(content):
+def _extract_pdf_pages(content):
     if not content or len(content) > MAX_FILE_BYTES:
         raise ValueError("Upload a nonempty PDF of at most 25 MB.")
     try:
@@ -80,3 +80,36 @@ def retrieve_pdf(pages, question, history=()):
     else:
         selected = sorted(chunks,key=lambda c: (1000*(c[0] in explicit)+3*len(query & words(c[1]))+len(prior & words(c[1]))),reverse=True)[:5]
     return "\n\n".join(f"[PDF page {i}]\n{text}" for i,text in selected)
+
+
+# Isolate untrusted parsers in a bounded child process on Linux (Render).
+import subprocess
+import os
+import sys
+import json
+from threading import BoundedSemaphore
+_parse_slots = BoundedSemaphore(1)
+
+def _isolated_parse(filename, content, pages=False):
+    if not content or len(content) > MAX_FILE_BYTES:
+        raise ValueError("Upload a nonempty document of at most 25 MB.")
+    if not _parse_slots.acquire(blocking=False):
+        raise ValueError("Document processing is busy. Try again shortly.")
+    try:
+        result = subprocess.run([sys.executable, "-m", "backend.services.document_worker", filename, "pages" if pages else "text"], input=content, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=25, check=False, env={k: os.environ[k] for k in ("PATH", "LANG", "LC_ALL", "SYSTEMROOT") if k in os.environ})
+        if result.returncode != 0 or len(result.stdout) > 4_000_000:
+            raise ValueError("Document could not be processed within safety limits.")
+        data = json.loads(result.stdout)
+        if not data.get("ok"):
+            raise ValueError(data.get("error", "Unable to read document."))
+        return data["value"]
+    except (subprocess.TimeoutExpired, OSError, json.JSONDecodeError) as exc:
+        raise ValueError("Document processing failed or exceeded the time limit.") from exc
+    finally:
+        _parse_slots.release()
+
+def extract_document(filename, content):
+    return _isolated_parse(filename, content)
+
+def extract_pdf_pages(content):
+    return _isolated_parse("document.pdf", content, pages=True)

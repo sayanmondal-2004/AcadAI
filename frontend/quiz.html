@@ -376,7 +376,7 @@
   <script>
     requireLogin();
     let currentQuiz = null, currentQuizId = null, currentResult = null, lastAnswers = {};
-    const quizHeaders = () => ({Authorization: "Bearer " + (localStorage.getItem("access_token") || ""), "X-Student-ID": localStorage.getItem("student_id") || ""});
+    const quizHeaders = () => ({Authorization: "Bearer " + (sessionStorage.getItem("access_token") || ""), "X-Student-ID": sessionStorage.getItem("student_id") || ""});
     const $ = id => document.getElementById(id);
     function escapeHTML(v) { return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
     function showSection(id) { ["setup-section", "loading-section", "quiz-section", "result-section"].forEach(x => $(x).classList.add("hidden")); $(id).classList.remove("hidden"); window.scrollTo({ top: 0, behavior: "smooth" }); }
@@ -446,7 +446,7 @@
 
       function mobileStudentId() {
         if (typeof STUDENT_ID !== "undefined" && STUDENT_ID) return STUDENT_ID;
-        return localStorage.getItem("student_id") || "";
+        return sessionStorage.getItem("student_id") || "";
       }
 
       window.openMobileAcadAIMenu = function () {

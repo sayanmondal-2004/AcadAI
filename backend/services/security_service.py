@@ -1,5 +1,6 @@
 """Bounded, process-local request protection; no credentials are logged."""
 import os
+import logging
 import time
 from collections import OrderedDict
 from threading import Lock
@@ -65,6 +66,7 @@ class SecurityMiddleware:
                 h['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
             await send(message)
         async def reject(status, detail, extra=None):
+            logging.getLogger('acadai.security').warning('request_rejected status=%s', status)
             await JSONResponse({'detail': detail}, status_code=status, headers=extra)(scope, receive, secure_send)
         if method != 'OPTIONS' and path not in ('/health', ''):
             ip = (scope.get('client') or ('unknown', 0))[0]

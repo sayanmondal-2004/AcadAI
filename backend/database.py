@@ -391,6 +391,7 @@ def initialize_database():
  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY(student_id,event_id)
 )""")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_course_engagement_owner ON course_engagement(student_id,course_id,created_at DESC)")
+        cursor.execute("CREATE TABLE IF NOT EXISTS revoked_sessions (token_id TEXT PRIMARY KEY, expires_at TIMESTAMPTZ NOT NULL)")
         connection.commit()
 
         print(

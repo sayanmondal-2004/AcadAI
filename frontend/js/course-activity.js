@@ -4,7 +4,7 @@ window.CourseActivity = (() => {
   let loading;
   const base = () => `${API_URL}/students/${encodeURIComponent(STUDENT_ID)}/course-activity`;
   async function request(path = '', method = 'GET', body) {
-    const res = await fetch(base()+path, {method, headers: {Authorization: 'Bearer '+(localStorage.getItem('access_token')||''), 'Content-Type':'application/json'}, ...(body ? {body:JSON.stringify(body)} : {})});
+    const res = await fetch(base()+path, {method, headers: {Authorization: 'Bearer '+(sessionStorage.getItem('access_token')||''), 'Content-Type':'application/json'}, ...(body ? {body:JSON.stringify(body)} : {})});
     if (!res.ok) throw new Error(res.status===401 ? 'Sign in again to save progress.' : 'Could not save course activity. Try again.');
     return res.json();
   }

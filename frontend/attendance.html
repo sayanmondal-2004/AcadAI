@@ -651,7 +651,7 @@
             "use strict";
 
             const API_BASE_URL = "https://acad-ai-backend-6494.onrender.com";
-            const studentId = localStorage.getItem("student_id");
+            const studentId = sessionStorage.getItem("student_id");
 
             if (!studentId) {
                 window.location.href = "login.html";
@@ -897,7 +897,7 @@
 
   function mobileStudentId() {
     if (typeof STUDENT_ID !== "undefined" && STUDENT_ID) return STUDENT_ID;
-    return localStorage.getItem("student_id") || "";
+    return sessionStorage.getItem("student_id") || "";
   }
 
   window.openMobileAcadAIMenu = function () {
@@ -950,9 +950,9 @@
           value.trim().toLowerCase() !== "student");
       if (returnedName) {
         setText("mobile-menu-student-name", returnedName.trim(), "Student");
-        localStorage.setItem("student_name", returnedName.trim());
+        sessionStorage.setItem("student_name", returnedName.trim());
       } else {
-        const cachedName = localStorage.getItem("student_name");
+        const cachedName = sessionStorage.getItem("student_name");
         if (cachedName) setText("mobile-menu-student-name", cachedName, "Student");
       }
       setText("mobile-menu-student-id", student.student_id || sid, sid);
