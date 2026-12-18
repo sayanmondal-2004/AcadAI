@@ -40,6 +40,6 @@ Registration is open without institutional affiliation or mandatory email verifi
 
 ## Author and license
 
-Sayan Mondal — Computer Science / Engineering Student. GitHub: https://github.com/sayanX9889
+Sayan Mondal — Computer Science / Engineering Student. GitHub: https://github.com/sayanmondal-2004
 
 Educational and development project. See [LICENSE](LICENSE) if present in the repository.
